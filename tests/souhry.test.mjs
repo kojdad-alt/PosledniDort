@@ -28,7 +28,7 @@ test('každá souhra má dvě poloviny, texty a věž umí ukázat parťáka', (
 });
 
 const DVOJICE = {
-  rozbiti: [[['zmrzlina', 5, 5, 'mrazak'], ['toustovac', 8, 5]], 15, 40],
+  rozbiti: [[['zmrzlina', 5, 5, 'mrazak'], ['toustovac', 8, 5]], 8, 40],
   karamelizace: [[['med', 6, 5], ['horak', 5, 6]], 3, 30],
   praskani: [[['popkorn', 8, 6], ['horak', 5, 5]], 3, 40],
   kychnuti: [[['peprenka', 5, 5], ['mixer', 7, 5]], 3, 40],

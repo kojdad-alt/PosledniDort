@@ -2,7 +2,12 @@
 // a spočítá, kolik ran obrana dá navíc na 100 cukru. Počítá se tím i zpomalení, med a lednička.  node nastroje/hodnota.mjs [věž]
 import { vytvorMapu } from '../src/jadro/mapa.js'; import { novaHra, postav, vylepsi, pustVlnu, krok, mistoPro, kamStoji } from '../src/jadro/hra.js'; import { hodnotaMista } from '../src/jadro/robot.js';
 import { sila } from '../src/jadro/vlny.js'; import { MAPY } from '../src/data/mapy.js'; import { VEZE } from '../src/data/veze.js';
-const mapa = vytvorMapu(MAPY[0]), TUHOST = 3, VLNY = { zem: [9, 14, 16, 21], vzduch: [11, 18, 23], sef: [10] };
+// zkušební vlny jsou pevné, ať jdou čísla porovnat, i když se vlny ve hře změní
+const VLNY = { zem: [9, 14, 16, 21], vzduch: [11, 18, 23], sef: [10] }, ZKUSEBNI = {
+  9: [['beruska', 6, 1.6, 0], ['mravenec', 14, 0.5, 4]], 14: [['mravenec', 40, 0.28, 0]], 16: [['snek', 14, 1.3, 0], ['beruska', 8, 1.2, 6]], 21: [['housenka', 20, 0.8, 0], ['snek', 12, 1.2, 6]],
+  11: [['moucha', 14, 0.7, 0], ['blecha', 12, 0.5, 5]], 18: [['mura', 10, 1, 0], ['moucha', 14, 0.6, 3], ['snek', 8, 1.6, 4]], 23: [['srsen', 2, 5, 0], ['moucha', 24, 0.5, 4]], 10: [['rohac', 1, 1, 0], ['mravenec', 12, 0.8, 4]],
+};
+const mapa = vytvorMapu({ ...MAPY[0], odolnost: 1, vlny: ZKUSEBNI }), TUHOST = 3;
 const OBRANA = [['peprenka', 8, 6, 2], ['toustovac', 8, 5, 1], ['zmrzlina', 5, 6, 0], ['peprenka', 14, 4, 2], ['horak', 10, 7, 0]];
 function zaklad() { const h = novaHra(mapa); h.cukr = 1e7; for (const [t, s, r, u] of OBRANA) { const v = postav(h, t, s, r); for (let i = 0; i < u; i++) vylepsi(h, v); } return h; }
 /** Kolik životů (v násobcích 1. vlny) obrana ve vlně ubere. */

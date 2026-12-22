@@ -8,8 +8,9 @@ Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posled
 - Každá věž má tři úrovně a pak výběr ze dvou specialit.
 - Tři kuchyňské triky, které použiješ sám: váleček po cestě, rozlité mléko a plácnutí vařečkou.
 - Souhry k objevování: med s ohněm zkaramelizuje, zmrzlý hmyz se pod toustem roztříští… Kdo s kým hraje, napoví panel věže.
-- 25 vln s bossy, potom nekonečná řada. Tři obtížnosti, na každé mapě se sbírají hvězdy.
+- 25 vln se čtyřmi šéfy, potom nekonečná řada. Tři obtížnosti, na každé mapě se sbírají hvězdy.
 - Další mapa se odemkne výhrou nebo po 15 přežitých vlnách na té předchozí.
+- Termit kouše věže, pavouk je zamotává, hovnivál kryje ostatní koulí. Kdo je kdo a jak na něj, ukáže atlas hmyzu.
 
 | Mapa | V čem je jiná |
 |---|---|
@@ -26,6 +27,8 @@ Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posled
 | mezerník | pustit vlnu, dřívější je za cukr navíc |
 | F, P | rychlost, pauza |
 | U, X, T | vylepšit, prodat, změnit míření |
+| C | strhnout pavučinu (nebo klepnout na věž) |
+| A | atlas hmyzu |
 | kolečko, tažení | přiblížit, posunout |
 
 ## Pro vývojáře

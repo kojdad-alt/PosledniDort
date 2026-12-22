@@ -24,6 +24,6 @@
 ## Než pošleš PR
 
 1. `npm test` projde, nové pravidlo má test.
-2. Změna věží, hmyzu nebo vln: `node nastroje/obtiznost.mjs`. Na lehkou má robot vyhrát skoro vždycky, na střední tak napůl, na těžkou výjimečně. `node nastroje/hodnota.mjs` ukáže, kolik ran každá věž a specialita přidá na 100 cukru; nic nemá čnít ani propadat.
+2. Změna věží, hmyzu nebo vln: `node nastroje/obtiznost.mjs`. Na lehkou má robot vyhrát skoro vždycky, na střední tak napůl, na těžkou výjimečně. `node nastroje/hodnota.mjs` ukáže, kolik ran každá věž a specialita přidá na 100 cukru; nic nemá čnít ani propadat. `node nastroje/vlny.mjs` ukáže, ve které vlně se drobky ztrácejí.
 3. `node nastroje/snimky.mjs snimky` skončí s „konzole bez chyb“ a snímky si prohlédni.
 4. Jeden PR = jedna věc, kterou hráč pozná, nebo jedna oprava.
