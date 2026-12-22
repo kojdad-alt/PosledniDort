@@ -9,7 +9,7 @@ export function vytvorBilanci(koren, ikony) {
   const e = document.createElement('div'); e.className = 'bilance smalt'; e.hidden = true; e.setAttribute('role', 'status'); koren.append(e); let pred = null, zbyva = 0;
   const ukaz = (ano) => { e.hidden = !ano; koren.classList.toggle('maBilanci', ano); };
   return {
-    zacatek(h) { pred ??= zapamatuj(h); zbyva = Math.min(zbyva, 0.25); },
+    zacatek(h) { pred ??= zapamatuj(h); this.schovej(); },
     /** navic = řádek navrch, třeba právě odemčená mapa */
     konec(h, cislo, bonus, navic = '') {
       const r = rozdil(pred ?? zapamatuj(h), h); pred = null; zbyva = TRVA;
@@ -19,6 +19,7 @@ export function vytvorBilanci(koren, ikony) {
       ukaz(true); e.classList.remove('pryc', 'ukaz'); void e.offsetWidth; e.classList.add('ukaz');
     },
     krok(dt) { if (zbyva <= 0) return; zbyva -= dt; if (zbyva <= 0.25) e.classList.add('pryc'); if (zbyva <= 0) ukaz(false); },
+    schovej() { zbyva = Math.min(zbyva, 0.25); },
     smaz() { pred = null; zbyva = 0; ukaz(false); },
   };
 }
