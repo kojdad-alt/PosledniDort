@@ -6,6 +6,7 @@ import { MIRENI, vykup, hvezdy } from '../jadro/hra.js';
 import { vyberMapy, hvezdicky } from './mapy.js';
 import { sPosilou } from '../jadro/posily.js';
 import { radky, zive, posileno } from './hodnoty.js';
+import { vytvorTlacitkaTriku } from './triky.js';
 
 export const CUKR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 1 8 4v10l-8 4-8-4V5z" fill="#fff" stroke="#8ea6c8" stroke-width="1.6" stroke-linejoin="round"/><path d="m2 5 8 4 8-4M10 9v10" fill="none" stroke="#8ea6c8" stroke-width="1.6"/></svg>';
 const DORT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 21 7v12H2z" fill="#f0c27a"/><path d="M2 15h19v2H2z" fill="#d9486e"/><path d="M2 12C5 5 14 3 21 7v3L2 14z" fill="#fff"/><path d="M2 12C5 5 14 3 21 7v12H2z" fill="none" stroke="#1f4e8c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="5" r="2.6" fill="#e02440" stroke="#1f4e8c" stroke-width="1.2"/></svg>';
@@ -24,7 +25,7 @@ export function vytvorRozhrani(koren, akce, ikony, zvuk) {
   const q = (s) => h.querySelector(s), D = q('.d b'), C = q('.c b'), V = q('.cisloVlny'), R = q('[data-a=rychlost]'), W = q('.vlnaBtn'), WT = q('.vlnaBtn span'), WS = q('.vlnaBtn small'), P = q('.panel'), O = q('.popis'), H = q('.hlaska'), vezB = [...h.querySelectorAll('.vez')];
   let obr = null, panelKlic = '', vlnaKlic = '', dortByl = -1;
   h.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; zvuk.start(); if (b.dataset.vez) akce.vyber(b.dataset.vez); else if (b.dataset.a) akce[b.dataset.a]?.(b.dataset.h); b.blur(); });
-  const popis = (k) => { O.hidden = !k; if (k) O.innerHTML = `<strong>${t('v_' + k)}</strong> · ${t('p_' + k)}`; };
+  const popis = (k) => { O.hidden = !k; if (k) O.innerHTML = VEZE[k] ? `<strong>${t('v_' + k)}</strong> · ${t('p_' + k)}` : `<strong>${t('s_' + k)}</strong> · ${t('ps_' + k)}`; }, T = vytvorTlacitkaTriku(h, akce, ikony, zvuk, popis);
   for (const b of vezB) { b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') popis(b.dataset.vez); }); b.addEventListener('pointerleave', () => popis(akce.vybrana())); }
   const anim = (e, tr) => { e.parentElement.classList.remove(tr); void e.offsetWidth; e.parentElement.classList.add(tr); };
 
@@ -52,8 +53,9 @@ export function vytvorRozhrani(koren, akce, ikony, zvuk) {
 
   return {
     ukaz(a) { h.hidden = !a; dortByl = -1; vlnaKlic = ''; panel(null, null); }, popis, zavriObr, get otevrena() { return !!obr; }, potvrd: () => obr?.querySelector('.start')?.click(),
-    hlaska(x) { H.textContent = x; H.classList.remove('ukaz'); void H.offsetWidth; H.classList.add('ukaz'); }, nejde() { anim(C, 'zle'); },
-    krok(g, vyb, v, rych) {
+    hlaska(x) { H.textContent = x; H.classList.remove('ukaz'); void H.offsetWidth; H.classList.add('ukaz'); }, nejde() { anim(C, 'zle'); }, nejdeTrik: T.nejde,
+    krok(g, vyb, v, rych, miri) {
+      T.krok(g, miri);
       if (txt(D, `${g.dort}/${g.drobku}`) && dortByl >= 0) anim(D, g.dort < dortByl ? 'zle' : 'bum'); dortByl = g.dort; if (g.ztraceno) D.parentElement.title = t('drobky');
       txt(C, g.cukr); txt(V, `${t('vlna')} ${g.vlna}${g.vlna <= g.cilVln ? '/' + g.cilVln : ''}`); txt(R, rych + '×');
       vezB.forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.vez === vyb)); b.classList.toggle('draha', g.cukr < VEZE[b.dataset.vez].urovne[0].cena); });

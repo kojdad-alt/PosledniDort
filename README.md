@@ -6,6 +6,7 @@ Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posled
 
 - Zloděj s drobkem utíká stejnou cestou zpátky. Když ho dostaneš, drobek se vrátí na dort.
 - Každá věž má tři úrovně a pak výběr ze dvou specialit.
+- Tři kuchyňské triky, které použiješ sám: váleček po cestě, rozlité mléko a plácnutí vařečkou.
 - 25 vln s bossy, potom nekonečná řada. Tři obtížnosti, na každé mapě se sbírají hvězdy.
 - Další mapa se odemkne výhrou nebo po 15 přežitých vlnách na té předchozí.
 
@@ -20,6 +21,7 @@ Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posled
 | Klávesa | Co dělá |
 |---|---|
 | 1–9 | vybrat věž |
+| Q, W, E | triky: váleček, rozlité mléko, vařečka |
 | mezerník | pustit vlnu, dřívější je za cukr navíc |
 | F, P | rychlost, pauza |
 | U, X, T | vylepšit, prodat, změnit míření |
