@@ -6,6 +6,12 @@ const VZORY = {
     for (let s = 0; s < W; s++) for (let r = 0; r < H; r++) { const u = s % 2, v = r % 2; if (u || v) { x.fillStyle = u && v ? P.c : P.b; x.globalAlpha = u && v ? 0.55 : 0.42; x.fillRect(s * k, r * k, k, k); } }
     x.globalAlpha = 1;
   },
+  // papírový ubrus na oslavu: pravidelné bílé puntíky po políčkách a mezi nimi barevné konfety
+  puntiky(x, P, W, H, k) {
+    x.fillStyle = P.a; x.fillRect(0, 0, W * k, H * k); const kolo = (s, r, q, b, a) => { x.globalAlpha = a; x.fillStyle = b; x.beginPath(); x.arc(s * k, r * k, q * k, 0, 7); x.fill(); };
+    for (let s = 0; s < W; s++) for (let r = 0; r < H; r++) { kolo(s + 0.5, r + 0.5, 0.23, P.b, 0.5); const n = (s * 7 + r * 13) % 11; if (n < 5) kolo(s + 1, r + 1, 0.13, P.barvy[(s * 3 + r) % P.barvy.length], 0.8); }
+    x.globalAlpha = 1;
+  },
   // vlněná deka: široké světlé pruhy křížem, tenké tmavé a žluté nitě
   deka(x, P, W, H, k) {
     x.fillStyle = P.a; x.fillRect(0, 0, W * k, H * k);

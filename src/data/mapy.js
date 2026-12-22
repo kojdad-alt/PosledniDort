@@ -19,4 +19,14 @@ export const MAPY = [
     prekazky: [[1, 6, 1.7, 'kosik'], [20, 5, 1.4, 'meloun'], [9, 1, 0.8, 'termoska'], [6, 6, 1, 'jablko'], [15, 11, 1.3, 'chlebicky'], [21, 0, 0.8, 'limonada'], [6, 11, 0.8, 'limonada']],
     ukazka: [['peprenka', 13, 7, 2], ['mixer', 9, 6, 1], ['toustovac', 16, 5, 2], ['zmrzlina', 13, 4, 1], ['horak', 16, 3, 1], ['placacka', 12, 3, 1], ['peprenka', 16, 8, 1]],
   },
+  { // cesta se kříží: kdo drží křižovatku, trefí hmyz dvakrát
+    id: 'narozeniny', sloupcu: 22, radku: 13, cukr: 270, drobku: 20, odolnost: 1.23,
+    cesty: [[[-1, 2], [9, 2], [9, 10], [4, 10], [4, 6], [18, 6]]],
+    vlny: { // dětská oslava: všechno skáče a šéf přijde i s kapelou
+      3: [['blecha', 14, 0.6, 0]], 6: [['blecha', 20, 0.4, 0], ['beruska', 3, 2, 4]], 8: [['housenka', 8, 1.4, 0], ['blecha', 10, 0.5, 6]], 10: [['rohac', 1, 1, 0], ['beruska', 6, 1.4, 4]],
+      12: [['housenka', 12, 1, 0], ['moucha', 10, 0.8, 5]], 17: [['blecha', 40, 0.22, 0], ['housenka', 12, 1.1, 4]], 21: [['beruska', 22, 0.6, 0], ['blecha', 30, 0.3, 5]],
+    },
+    prekazky: [[1, 5, 1.7, 'darek'], [14, 1, 1.1, 'cepicka'], [13, 10, 1.3, 'muffin'], [20, 1, 1.4, 'darek'], [20, 11, 1.1, 'cepicka'], [0, 11, 0.8, 'limonada'], [6, 4, 1, 'muffin']],
+    ukazka: [['mixer', 10, 5, 2], ['peprenka', 12, 4, 2], ['toustovac', 12, 8, 2], ['zmrzlina', 14, 8, 1], ['horak', 14, 4, 1], ['placacka', 16, 8, 1], ['peprenka', 16, 4, 1]],
+  },
 ];
