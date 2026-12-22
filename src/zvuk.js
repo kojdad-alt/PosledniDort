@@ -4,7 +4,7 @@ import { HMYZ } from './data/hmyz.js';
 import { omez } from './jadro/matika.js';
 
 // hlasitost a nejkratší rozestup v ms
-const HRA = { peprenka: [0.1, 130], gatling: [0.075, 130], chilli: [0.17, 110], zmrzlina: [0.065, 110], mrazak: [0.05, 130], poleva: [0.09, 110], toustovac: [0.11, 110], dvojity: [0.09, 130], spaleny: [0.15, 110], placacka: [0.09, 110], elektro: [0.1, 130], obri: [0.15, 130], popkorn: [0.05, 240], kino: [0.05, 240], slany: [0.055, 240], vcely: [0.03, 260], lep: [0.09, 160], hryzani: [0.045, 190], vyrazeno: [0.15, 240], pavucina: [0.07, 200], dopad: [0.22, 90], zasah: [0.04, 140], smrt: [0.07, 90], kradez: [0.2, 200] };
+const HRA = { peprenka: [0.1, 130], gatling: [0.075, 130], chilli: [0.17, 110], zmrzlina: [0.065, 110], mrazak: [0.05, 130], poleva: [0.09, 110], toustovac: [0.11, 110], dvojity: [0.09, 130], spaleny: [0.15, 110], placacka: [0.09, 110], elektro: [0.1, 130], obri: [0.15, 130], popkorn: [0.05, 240], kino: [0.05, 240], slany: [0.055, 240], vcely: [0.03, 260], lep: [0.09, 160], hryzani: [0.045, 190], vyrazeno: [0.15, 240], pavucina: [0.07, 200], dopad: [0.22, 90], zasah: [0.04, 140], smrt: [0.07, 90], kradez: [0.2, 200], bouchacka: [0.16, 120] };
 const SMYCKY = { mixer: 0.025, horak: 0.028 }, VARIANT = 3;
 
 export function vytvorZvuk() {
@@ -52,7 +52,7 @@ export function vytvorZvuk() {
     sefPrichod: () => hraj('sefPrichod', { h: 0.3 }), napriah: (x) => hraj('napriah', { h: 0.16, x }), zurivost: (x) => hraj('zurivost', { h: 0.24, x }), dupnuti: (x) => hraj('dupnuti', { h: 0.4, x }), nalet: (x) => hraj('nalet', { h: 0.14, x }),
     rozkaz: () => cinkej([[0, 294], [0.1, 294], [0.2, 392]], 0.14), snuska: () => cinkej([[0, 392], [0.07, 349], [0.14, 440], [0.21, 370]], 0.1), preruseno: () => cinkej([[0, 440], [0.07, 587], [0.14, 698]], 0.13),
     souhra: () => { const n = performance.now(); if (tise || n - (naposled.souhra ?? 0) < 900) return; naposled.souhra = n; cinkej([[0, 392], [0.06, 587]], 0.08); }, objev: () => cinkej([[0, 392], [0.11, 494], [0.22, 587], [0.33, 784]], 0.14), vyhraMala: () => cinkej([[0, 587], [0.1, 784], [0.2, 988]], 0.12),
-    kradez: (x) => zeStolu('kradez', x), utek: () => hraj('utek', { h: 0.18 }), vraceno: () => cinkej([[0, 440], [0.07, 587]], 0.14), naDort: () => hraj('naDort', { h: 0.18 }),
+    kradez: (x) => zeStolu('kradez', x), bouchacka: (x) => zeStolu('bouchacka', x), utek: () => hraj('utek', { h: 0.18 }), vraceno: () => cinkej([[0, 440], [0.07, 587]], 0.14), naDort: () => hraj('naDort', { h: 0.18 }),
     stavba: (x) => hraj('stavba', { h: 0.3, x, rych: 0.94 + Math.random() * 0.12 }), vylepseni: () => cinkej([[0, 392], [0.08, 523], [0.16, 659]], 0.15), prodej: () => cinkej([[0, 659], [0.07, 440]], 0.13), nejde: () => hraj('nejde', { h: 0.14 }), klik: () => hraj('klik', { h: 0.1 }),
     vlna: () => cinkej([[0, 294], [0.12, 392]], 0.17), hotovo: () => cinkej([[0, 392], [0.1, 494], [0.2, 587]], 0.16),
     vyhra: () => cinkej([[0, 523], [0.16, 659], [0.32, 784], [0.48, 659], [0.64, 784], [0.64, 523]], 0.2), prohra: () => cinkej([[0, 392], [0.24, 370], [0.48, 349], [0.8, 262]], 0.22),
