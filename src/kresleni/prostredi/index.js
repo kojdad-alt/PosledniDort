@@ -3,5 +3,6 @@ import { kuchyn } from './kuchyn.js';
 import { louka } from './louka.js';
 import { oslava } from './oslava.js';
 import { vanoce } from './vanoce.js';
+import { noc } from './noc.js';
 
-export const PROSTREDI = { kuchyn, louka, oslava, vanoce };
+export const PROSTREDI = { kuchyn, louka, oslava, vanoce, noc };
