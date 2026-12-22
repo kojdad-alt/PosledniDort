@@ -46,13 +46,13 @@ export function pustVlnu(h) {
   if (brzy) { h.cukr += brzy; }
   h.vlna++; h.stav = 'vlna';
   const n = h.mapa.cesty.length;
-  slozVlnu(h.vlna).forEach(([druh, pocet, rozestup, zpozdeni], g) => { for (let i = 0; i < pocet; i++) h.fronta.push({ cas: h.cas + zpozdeni + i * rozestup, druh, cesta: (g + i) % n, vlna: h.vlna }); });
+  slozVlnu(h.vlna, h.mapa.def.vlny).forEach(([druh, pocet, rozestup, zpozdeni], g) => { for (let i = 0; i < pocet; i++) h.fronta.push({ cas: h.cas + zpozdeni + i * rozestup, druh, cesta: (g + i) % n, vlna: h.vlna }); });
   h.fronta.sort((a, b) => a.cas - b.cas);
   h.udalosti.push({ typ: 'vlna', cislo: h.vlna, brzy });
   return true;
 }
 function vypust(h, druh, cesta, vlna, d = 0) {
-  const T = HMYZ[druh], m = sila(vlna) * h.O.hp, hp = T.hp * m;
+  const T = HMYZ[druh], m = sila(vlna) * h.O.hp * (h.mapa.def.odolnost ?? 1), hp = T.hp * m;
   const e = { id: h.dalsiId++, druh, T, cesta, vlna, d, x: 0, z: 0, smer: 0, hp, max: hp, stit: (T.stit ?? 0) * m, stitMax: (T.stit ?? 0) * m, zpomal: 0, zpomalCas: 0, zmraz: 0, hori: 0, horiCas: 0, horiOd: 0, zran: 1, zranCas: 0, nese: 0, zpet: false, faze: h.r() * 6.28, bok: (h.r() - 0.5) * 1.1, zasah: 9, bezStitu: 0, zije: true };
   misto(h, e); h.hmyz.push(e); return e;
 }

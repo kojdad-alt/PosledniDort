@@ -14,7 +14,7 @@ export function novyRobot(um = 0.8, seminko = 1) { return { um, r: nahoda(semink
 
 export function tahRobota(b, h) {
   for (let pokusu = 0; pokusu < 12; pokusu++) {
-    const pristi = slozVlnu(h.vlna + 1), dalsi = slozVlnu(h.vlna + 2), vzduchu = [...pristi, ...dalsi].some(([d]) => HMYZ[d].let), proti = h.veze.filter((v) => v.typ === 'placacka').length, zem = h.veze.filter((v) => v.typ !== 'placacka');
+    const pristi = slozVlnu(h.vlna + 1, h.mapa.def.vlny), dalsi = slozVlnu(h.vlna + 2, h.mapa.def.vlny), vzduchu = [...pristi, ...dalsi].some(([d]) => HMYZ[d].let), proti = h.veze.filter((v) => v.typ === 'placacka').length, zem = h.veze.filter((v) => v.typ !== 'placacka');
     let typ;
     if (vzduchu && proti < 1 + h.vlna / 7 && h.vlna > 2) typ = 'placacka';
     else { const poradi = ['peprenka', 'peprenka', 'zmrzlina', 'toustovac', 'mixer', 'peprenka', 'horak', 'toustovac', 'zmrzlina', 'mixer', 'horak', 'peprenka']; typ = b.r() < b.um ? poradi[zem.length % poradi.length] : Object.keys(VEZE)[(b.r() * 6) | 0]; }

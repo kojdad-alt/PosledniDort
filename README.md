@@ -6,7 +6,13 @@ Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posled
 
 - Zloděj s drobkem utíká stejnou cestou zpátky. Když ho dostaneš, drobek se vrátí na dort.
 - Každá věž má tři úrovně a pak výběr ze dvou specialit.
-- 25 vln s bossy, potom nekonečná řada. Tři obtížnosti.
+- 25 vln s bossy, potom nekonečná řada. Tři obtížnosti, na každé mapě se sbírají hvězdy.
+- Další mapa se odemkne výhrou nebo po 15 přežitých vlnách na té předchozí.
+
+| Mapa | V čem je jiná |
+|---|---|
+| Snídaně | jedna cesta a spousta místa |
+| Piknik | dva vchody naproti sobě |
 
 | Klávesa | Co dělá |
 |---|---|

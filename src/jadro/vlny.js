@@ -34,7 +34,9 @@ export const VLNY = [
 export const sila = (vlna) => (1 + 0.095 * (vlna - 1) + 0.0125 * (vlna - 1) ** 2) * (vlna > 25 ? 1.09 ** (vlna - 25) : 1);
 export const odmena = (vlna) => Math.max(0.45, 1 - 0.022 * (vlna - 1));
 
-export function slozVlnu(cislo) {
+/** zvlast = vlny, které má mapa jinak: { číslo: vlna } (viz `vlny` v data/mapy.js) */
+export function slozVlnu(cislo, zvlast = null) {
+  if (zvlast?.[cislo]) return zvlast[cislo];
   if (cislo <= VLNY.length) return VLNY[cislo - 1];
   const r = nahoda(cislo * 7919), druhy = ['mravenec', 'blecha', 'snek', 'moucha', 'housenka', 'beruska'], out = [];
   let rozpocet = 1500 + (cislo - 25) * 130, zp = 0;

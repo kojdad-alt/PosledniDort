@@ -1,4 +1,4 @@
-// Snímky hry ve skrytém Chromu (nic se neotevře). node nastroje/snimky.mjs [složka] [šířka] [výška] [--dotaz=...] [--jen=menu,sef]
+// Snímky hry ve skrytém Chromu (nic se neotevře). node nastroje/snimky.mjs [složka] [šířka] [výška] [--dotaz=...] [--jen=menu,sef] [--mapa=piknik]
 // Hraje robot z src/jadro/robot.js; mezi snímky se nekreslí, takže celá hra trvá pár sekund. Vypíše chyby z konzole.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const koren = path.resolve(import.meta.dirname, '..'), volby = Object.fromEntries(process.argv.filter((a) => a.startsWith('--')).map((a) => a.slice(2).split(/=(.*)/s))), [kam = 'snimky', w = 1280, h = 720] = process.argv.slice(2).filter((a) => !a.startsWith('--')), JEN = volby.jen?.split(',');
@@ -8,6 +8,8 @@ const srv = http.createServer((q, o) => { const f = path.join(koren, decodeURICo
 const b = await puppeteer.launch({ executablePath: ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((c) => fs.existsSync(c)), headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] });
 const s = await b.newPage(); await s.setViewport({ width: +w, height: +h, deviceScaleFactor: 1, hasTouch: +h < 500 || +w < +h });
 const ch = []; s.on('pageerror', (e) => ch.push('CHYBA ' + e.message + '\n' + (e.stack ?? '').split('\n').slice(1, 4).join('\n'))); s.on('console', (m) => { if (['error', 'warn'].includes(m.type())) ch.push(m.type() + ' ' + m.text()); }); s.on('response', (o) => { if (o.status() >= 400) ch.push(o.status() + ' ' + o.url()); });
+// --mapa: předchozí mapy se tváří jako vyhrané, ať je odemčená
+if (volby.mapa) await s.evaluateOnNewDocument((mapa, vse) => { localStorage.setItem('dort.nastaveni', JSON.stringify({ mapa })); vse.slice(0, vse.indexOf(mapa)).forEach((m, i) => localStorage.setItem(`dort.rekord.${m}.stredni`, JSON.stringify({ vlna: 25, prezito: 25, hvezdy: 3 - i % 3 }))); }, volby.mapa, (await import('../src/data/mapy.js')).MAPY.map((m) => m.id));
 await s.goto(`http://localhost:${srv.address().port}/?test&jazyk=cs&${volby.dotaz ?? ''}`, { waitUntil: 'load' }); await s.waitForFunction('window.__dort', { timeout: 20000 }).catch(() => {}); fs.mkdirSync(kam, { recursive: true });
 const foto = async (n) => { if (!JEN || JEN.includes(n.split('-')[1])) await s.screenshot({ path: path.join(kam, n + '.jpg'), type: 'jpeg', quality: 88 }); };
 const kroky = (sek) => s.evaluate((sek) => { const D = window.__dort, k = D.r.render, n = Math.max(1, Math.round(sek * 60)); D.r.render = () => {}; for (let i = 0; i < n - 1; i++) D.krok(1 / 60); D.r.render = k; D.krok(1 / 60); }, sek);
