@@ -12,7 +12,7 @@ import { IKONY } from './ikony.js';
 const el = (h) => { const d = document.createElement('template'); d.innerHTML = h.trim(); return d.content.firstElementChild; };
 export const HVEZDA = `<span class="hvz">${IKONY.hvezda}</span>`;
 
-export function vytvorPostup(koren, { postup: p, uloz, ikony, zvuk, atlas, vAtlasu, hrajVyzvu }) {
+export function vytvorPostup(koren, { postup: p, uloz, ikony, zvuk, atlas, vAtlasu, hrajVyzvu, nastaveni }) {
   let okno = null, vybrany = null, odkud = null;
   const OBRAZKY = { mlynek: 'peprenka', tristka: 'zmrzlina' }, ikona = (id) => (OBRAZKY[id] ? `<img src="${ikony[OBRAZKY[id]]}" alt="">` : IKONY[id]);
 
@@ -81,7 +81,7 @@ export function vytvorPostup(koren, { postup: p, uloz, ikony, zvuk, atlas, vAtla
 
   // ---------- cedulky v menu ----------
   const CEDULKY = [['kalendar', 'vyzva', vyzva, () => (p.vyzvy[dnes()]?.hvezdy ? '✓' : t('dnesni'))],
-    ['kniha', 'kucharka', kucharka, () => (Object.keys(RECEPTY).some((id) => jdeNaucit(p, id)) ? `${volneHvezdy(p)} ${HVEZDA}` : '')], ['medaile', 'uspechy', uspechy, () => (splnenych(p) ? `${splnenych(p)}/${USPECHY.length}` : '')], ['nekonecno', 'nekonecno', nekonecno, () => (p.nekonecno.length ? `${t('vlna').toLowerCase()} ${p.nekonecno[0].vlna}` : '')], ['brouk', 'atlas', atlas, vAtlasu]];
+    ['kniha', 'kucharka', kucharka, () => (Object.keys(RECEPTY).some((id) => jdeNaucit(p, id)) ? `${volneHvezdy(p)} ${HVEZDA}` : '')], ['medaile', 'uspechy', uspechy, () => (splnenych(p) ? `${splnenych(p)}/${USPECHY.length}` : '')], ['nekonecno', 'nekonecno', nekonecno, () => (p.nekonecno.length ? `${t('vlna').toLowerCase()} ${p.nekonecno[0].vlna}` : '')], ['brouk', 'atlas', atlas, vAtlasu], ['kolecka', 'nastaveni', nastaveni, () => '']];
   function cedulky() {
     const menu = koren.querySelector('.obrazovka.menu'); if (!menu) return; menu.querySelector('.cedulky')?.remove();
     const nav = el(`<nav class="cedulky">${CEDULKY.map(([ik, k, , odznak], i) => `<button class="smalt" data-i="${i}">${IKONY[ik]}<b>${t(k)}</b>${odznak() ? `<em>${odznak()}</em>` : ''}</button>`).join('')}</nav>`);

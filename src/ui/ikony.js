@@ -4,6 +4,7 @@ const B = '#fff', Z = '#ffc53d', C = '#d7263d', M = '#8fb7e8', H = '#d99a4e', R 
 export const IKONY = {
   hvezda: obr(`<path fill="${Z}" stroke="#b97b00" d="m12 2.5 2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.5 9.5l6.6-.8z"/>`),
   kniha: obr(`<path fill="${C}" d="M4 5.5C4 4 5 3 6.5 3H20v15H6.5C5 18 4 19 4 20.5z"/><path fill="${B}" d="M20 18v3H6.5a2.5 2.5 0 0 1 0-3"/><path stroke="#fff" d="M9 7.5h7M9 11h5"/>`),
+  kolecka: obr(`<path d="M3 6h18M3 12h18M3 18h18" stroke-width="2.4" stroke="${M}"/><circle cx="8" cy="6" r="2.7" fill="${Z}"/><circle cx="16" cy="12" r="2.7" fill="${C}"/><circle cx="10" cy="18" r="2.7" fill="${B}"/>`),
   brouk: obr(`<path d="M7.5 10 4 8M7 14H3M8 18l-3 2.5M16.5 10 20 8M17 14h4M16 18l3 2.5M10 5.5 8.5 3M14 5.5 15.5 3"/><path fill="#2f3b52" d="M8.5 9a3.5 3.5 0 0 1 7 0z"/><path fill="${C}" d="M12 9c4 0 5.5 2.5 5.5 6s-2.5 6.5-5.5 6.5S6.5 18.5 6.5 15 8 9 12 9z"/><path d="M12 9v12.5"/><path stroke-width="2.6" d="M9.4 13.2h.01M14.6 13.2h.01M9.6 17.4h.01M14.4 17.4h.01"/>`),
   prodluzka: obr(`<path d="M3 20c4 1 6-1 5-4s1-5 4-4"/><rect x="11" y="6" width="10" height="9" rx="2.5" fill="${B}"/><path d="M14.5 9v2.5M17.5 9v2.5M16 3v3"/>`),
   brousek: obr(`<path fill="#d5dde8" d="M14 2c4 3 5 8 1 13h-4L9 13z"/><path fill="${H}" d="m9 13 3 3-5 5.5L3.5 18z"/>`),
