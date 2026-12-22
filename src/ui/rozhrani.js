@@ -55,6 +55,8 @@ export function vytvorRozhrani(koren, akce, ikony, zvuk, foto) {
   }
   const start = (a, x) => `<button class="btn start" data-a="${a}">${x}</button>`, druhe = (...d) => `<div class="dvojice">${d.map(([a, x]) => `<button class="btn" data-a="${a}">${x}</button>`).join('')}</div>`;
 
+  const atlasBtn = () => `<button class="btn" data-a="atlas"><span>${t('atlas')}</span><span>${akce.vAtlasu()}</span></button>`;
+
   return {
     ukaz(a) { h.hidden = !a; dortByl = -1; vlnaKlic = ''; panel(null, null); }, popis, zavriObr, get otevrena() { return !!obr; }, potvrd: () => obr?.querySelector('.start')?.click(),
     hlaska(x) { H.textContent = x; H.classList.remove('ukaz'); void H.offsetWidth; H.classList.add('ukaz'); }, nejde() { anim(C, 'zle'); }, nejdeTrik: T.nejde, objev(id) { zna.add(id); cedulka.ukaz(id); },
@@ -66,8 +68,8 @@ export function vytvorRozhrani(koren, akce, ikony, zvuk, foto) {
       const k = [g.vlna, g.stav, !!g.fronta.length].join(); if (k !== vlnaKlic) { vlnaKlic = k; const ceka = g.stav === 'stavba'; W.disabled = !!g.fronta.length; W.classList.toggle('ceka', ceka); txt(WT, ceka || g.fronta.length ? `${t('pustit')} ${g.vlna + 1}` : t('brzy')); const n = nahledVlny(slozVlnu(g.vlna + 1, g.mapa.def.vlny), foto); WS.innerHTML = n.html; W.title = n.text; W.setAttribute('aria-label', `${WT.textContent}: ${n.text}`); }
       panel(g, v);
     },
-    menu(n, kampan) { const ok = kampan.odemcena(n.mapa); obrazovka(`<h1>${t('jmeno') === 'jmeno' ? 'Poslední dort' : t('jmeno')}</h1><p class="podtitul">${t('podtitul')}</p>${vyberMapy(n, kampan)}<div class="trojice obtiznosti">${['lehka', 'stredni', 'tezka'].map((o) => `<button class="btn" data-a="obtiznost" data-h="${o}" aria-pressed="${o === n.obtiznost}">${t(o)}${hvezdicky(kampan.rekord(n.mapa, o)?.hvezdy)}</button>`).join('')}</div>${ok ? start('hrat', t('hrat')) : `<button class="btn start" disabled>${t('zamcena')}</button>`}<p class="male">${t('tip1')}</p><p class="male">${t('napoveda')}</p>`, 'menu'); obr.querySelector('.mapa[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); },
-    pauza() { obrazovka(`<h2>${t('pauza')}</h2>${start('pauza', t('pokracovat'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}<button class="btn" data-a="zvuk"><span>${t('zvuk')}</span><span>${zvuk.ticho ? '✕' : '✓'}</span></button><p class="male">${t('napoveda')}</p>`); },
+    menu(n, kampan) { const ok = kampan.odemcena(n.mapa); obrazovka(`<h1>${t('jmeno') === 'jmeno' ? 'Poslední dort' : t('jmeno')}</h1><p class="podtitul">${t('podtitul')}</p>${vyberMapy(n, kampan)}<div class="trojice obtiznosti">${['lehka', 'stredni', 'tezka'].map((o) => `<button class="btn" data-a="obtiznost" data-h="${o}" aria-pressed="${o === n.obtiznost}">${t(o)}${hvezdicky(kampan.rekord(n.mapa, o)?.hvezdy)}</button>`).join('')}</div>${ok ? start('hrat', t('hrat')) : `<button class="btn start" disabled>${t('zamcena')}</button>`}${atlasBtn()}<p class="male">${t('tip1')}</p><p class="male">${t('napoveda')}</p>`, 'menu'); obr.querySelector('.mapa[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); },
+    pauza() { obrazovka(`<h2>${t('pauza')}</h2>${start('pauza', t('pokracovat'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}<button class="btn" data-a="zvuk"><span>${t('zvuk')}</span><span>${zvuk.ticho ? '✕' : '✓'}</span></button>${atlasBtn()}<p class="male">${t('napoveda')}</p>`); },
     /** dalsi = id další odemčené mapy, nova = id mapy odemčené právě teď */
     konec(g, vyhra, { dalsi = null, nova = null } = {}) {
       const mapa = dalsi ? `${t('dalsiMapa')}: ${t('mapa_' + dalsi)}` : '', odemklo = nova ? `<p class="nova">${t('novaMapa')}: <b>${t('mapa_' + nova)}</b></p>` : '';

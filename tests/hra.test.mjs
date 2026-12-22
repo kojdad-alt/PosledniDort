@@ -125,6 +125,13 @@ test('generál rozkazem popožene hmyz kolem sebe', () => {
   const h = novaHra(mapa), e = vypust(h, 'general', 0, 1, 10), m = vypust(h, 'snek', 0, 1, 8); e.hp = e.max = 1e6; for (let i = 0; i < 60 * 9 && !(m.hbity > 0); i++) krok(h); assert.ok(m.hbity > 0 && m.hbitost > 1);
 });
 
+test('každý hmyz má jméno, popis i radu v obou jazycích a šéf i ohlášení', async () => {
+  const cs = (await import('../src/texty/cs.js')).default, en = (await import('../src/texty/en.js')).default;
+  for (const [d, T] of Object.entries(HMYZ)) for (const J of [cs, en]) for (const k of ['h_', 'a_', 'r_', ...(T.sef ? ['u_'] : [])]) assert.ok(J[k + d], k + d);
+  for (const T of Object.values(HMYZ)) if (T.schopnost) assert.ok(cs['s_' + T.schopnost.typ] && en['s_' + T.schopnost.typ]);
+  assert.deepEqual(Object.keys(cs).filter((k) => !(k in en)), []);
+});
+
 test('stejné semínko a tahy = stejný průběh', () => {
   const b = () => { const h = odehraj(novaHra(mapa, { seminko: 5 }), 0.8, 6, 5); return [h.cukr, h.dort, h.stat.zabito, h.veze.length]; };
   assert.deepEqual(b(), b());
