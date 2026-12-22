@@ -14,6 +14,7 @@ import { vytvorHmyz } from './kresleni/hmyz3d.js';
 import { STRELY_NOVE, vytvorVlocky } from './kresleni/veze3dNove.js';
 import { kresliSouhru } from './kresleni/souhry3d.js';
 import { vytvorEfekty } from './kresleni/castice.js';
+import { vytvorHudbu, naladaHry } from './hudba.js';
 import { vytvorCisla } from './ui/cisla.js';
 import { vytvorRozhrani, TYPY } from './ui/rozhrani.js';
 import { muzuTrik, kamTrik, pouzijTrik } from './jadro/triky.js';
@@ -52,7 +53,7 @@ function vyfotVeze() {
 }
 
 const scena = new T.Scene(), kam = new T.PerspectiveCamera(27, 1, 5, 400), zvuk = vytvorZvuk(), efekty = vytvorEfekty(scena), hmyz = vytvorHmyz(scena, kam), vlocky = vytvorVlocky(scena), triky3d = vytvorTriky3d(scena, efekty), stavy = vytvorStavy(scena, kam, efekty, zvuk), znacky = vytvorZnacky(cisla, naObrazovku), portrety = vytvorPortrety(hmyz.model), sef3d = vytvorSefa3d(scena, efekty, zvuk, VZDUCH);
-let mapa, stul, h, stav = 'menu', modely = new Map(), vyber = null, vez = null, miri = null, cilTriku = null, mys = null, rych = 1, zbytek = 0, cas = 0, treseni = 0, zpomaleni = 0, sefVlny = 0;
+let mapa, stul, h, hudba, stav = 'menu', modely = new Map(), vyber = null, vez = null, miri = null, cilTriku = null, mys = null, rych = 1, zbytek = 0, cas = 0, treseni = 0, zpomaleni = 0, sefVlny = 0;
 const pohled = { x: 0, z: 0, priblizeni: 1, cx: 0, cz: 0, cp: 1 };
 
 // ---------- kamera ----------
@@ -216,6 +217,7 @@ function krok(dt) {
   if (vez && !h.veze.includes(vez)) vez = null;
   const pracuje = { mixer: 0, horak: 0 }; for (const v of h.veze) { modely.get(v.id)?.krok(v, cas, stav === 'pauza' ? 0 : dt); if (v.v.druh === 'plamen' && v.cil && v.vystrel < 0.17 && stav !== 'pauza') { efekty.plamen(v.x, 1.25, v.z, v.smer, v.v.dosah, v.v.sirka, v.volba === 'modry'); pracuje.horak++; } if (v.v.druh === 'kolem' && v.cil) pracuje.mixer++; }
   zvuk.tise = stav === 'menu'; zvuk.smycky(stav === 'hra' ? pracuje : {});
+  if (zvuk.ctx) { hudba ??= vytvorHudbu(zvuk.ctx, zvuk.vystupHudby); hudba.krok(...naladaHry(h, stav), stav === 'pauza'); }
   hmyz.krok(h, cas, VZDUCH); stavy.krok(h, modely, cas, stav === 'pauza' ? 0 : dt); sef3d.krok(h); kresliStrely(); stul.dort.nastav(h.dort); stul.dort.krok(cas); stul.krok(cas, h); if (stav !== 'pauza') efekty.krok(dt * (stav === 'hra' ? 1 + (rych - 1) * 0.5 : 1));
   dosah.visible = false; mrizka.visible = !!vyber && stav === 'hra' && !VEZE[vyber].cesta; mrizkaC.visible = !!vyber && stav === 'hra' && !!VEZE[vyber].cesta; let nahled = null;
   if (duch) { const ok = kurzor && J.muzuStavet(h, duch.typ, ...kurzor), nad = kurzor && kurzor[0] >= 0 && kurzor[1] >= 0 && kurzor[0] < mapa.W && kurzor[1] < mapa.H; duch.m.koren.visible = !!nad; if (nad) { const p = J.kamStoji(h, duch.typ, ...kurzor), na = J.mistoPro(h, duch.typ, ...kurzor) ? p : mapa.stred(...kurzor); if (VEZE[duch.typ].cesta) duch.m.hlava.rotation.y = p.smer; if (VEZE[duch.typ].druh === 'podpora') nahled = { x: p.x, z: p.z, dosah: VEZE[duch.typ].urovne[0].dosah }; p.x = na.x; p.z = na.z; duch.m.koren.position.set(p.x, 0, p.z); ukazDosah(p.x, p.z, J.vlastnostiVeze(h, duch.typ, 0).dosah, ok); } }
@@ -227,5 +229,5 @@ function krok(dt) {
 let minule = performance.now(), mereno = 0, snimku = 0;
 function smycka(ted) { requestAnimationFrame(smycka); const dt = Math.min(0.1, (ted - minule) / 1000); minule = ted; mereno += dt; snimku++; if (mereno > 2.5) { if (snimku / mereno < 40 && hustota > 0.75) { hustota = Math.max(0.75, hustota * 0.8); rozmer(); } mereno = 0; snimku = 0; } krok(dt); }
 akce.menu();
-if (dotaz.has('test')) window.__dort = { krok, akce, J, r, R, zvuk, postup, get h() { return h; }, get mapa() { return mapa; }, get stav() { return stav; }, set vez(v) { vez = v; }, set kurzor(k) { kurzor = k; }, set cilTriku(c) { cilTriku = c; }, get miri() { return miri; }, pouzijTrik, naObrazovku(x, z) { bod3.set(x, 0, z).project(kam); return [(bod3.x + 1) / 2 * innerWidth, (1 - bod3.y) / 2 * innerHeight]; }, set rych(x) { rych = x; }, pohled };
+if (dotaz.has('test')) window.__dort = { krok, akce, J, r, R, zvuk, postup, get hudba() { return hudba; }, get h() { return h; }, get mapa() { return mapa; }, get stav() { return stav; }, set vez(v) { vez = v; }, set kurzor(k) { kurzor = k; }, set cilTriku(c) { cilTriku = c; }, get miri() { return miri; }, pouzijTrik, naObrazovku(x, z) { bod3.set(x, 0, z).project(kam); return [(bod3.x + 1) / 2 * innerWidth, (1 - bod3.y) / 2 * innerHeight]; }, set rych(x) { rych = x; }, pohled };
 else requestAnimationFrame(smycka);

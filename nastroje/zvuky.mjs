@@ -14,12 +14,14 @@ const vys = await s.evaluate(async () => {
     bitva: [5, bitva, true], pepřenka: [0.6, V('peprenka')], zmrzlina: [0.6, V('zmrzlina')], toustovač: [0.6, V('toustovac')], mixér: [0.6, V('mixer')], hořák: [0.6, V('horak')], plácačka: [0.6, V('placacka')], popkorn: [0.6, V('popkorn')], ...Object.fromEntries(['gatling', 'chilli', 'mrazak', 'poleva', 'dvojity', 'spaleny', 'elektro', 'obri', 'kino', 'slany', 'vcely'].map((v) => [v, [0.6, (z) => z.vystrel?.('peprenka', v)]])), med: [0.6, (z) => z.lep?.()], lednice: [0.6, (z) => z.lednice?.()], váleček: [2.2, (z) => z.valecek?.()], mléko: [0.9, (z) => z.mleko?.()], 'vařečka letí': [0.6, (z) => z.varecka?.()], vařečka: [0.6, (z) => z.plac?.()], souhra: [0.6, (z) => z.souhra?.()], 'nová souhra': [1.1, (z) => z.objev?.()], úspěch: [1, (z) => z.vyhraMala?.()],
     smrt: [0.6, (z) => z.smrt?.('mravenec')], dopad: [0.6, (z) => z.dopad?.()], krádež: [0.8, (z) => z.kradez?.()], vráceno: [0.8, (z) => z.vraceno?.()], 'na dortu': [0.6, (z) => z.naDort?.()], útěk: [0.8, (z) => z.utek?.()], stavba: [0.6, (z) => z.stavba?.()], vylepšení: [0.8, (z) => z.vylepseni?.()], 'vlna začíná': [0.9, (z) => z.vlna?.()], 'vlna hotová': [1.1, (z) => z.hotovo?.()], šéf: [1.2, (z) => z.sef?.()], výhra: [1.8, (z) => z.vyhra?.()], 'věž mimo': [0.8, (z) => z.vyrazeno?.()], hlodání: [0.5, (z) => z.hryzani?.()], pavučina: [0.6, (z) => z.pavucina?.()], 'pavučina pryč': [0.6, (z) => z.ocisteno?.()], 'příchod šéfa': [1.5, (z) => z.sefPrichod?.()], nápřah: [1.4, (z) => z.napriah?.()], zuřivost: [1, (z) => z.zurivost?.()], přerušeno: [0.8, (z) => z.preruseno?.()], dupnutí: [1, (z) => z.dupnuti?.()], rozkaz: [0.8, (z) => z.rozkaz?.()], snůška: [0.8, (z) => z.snuska?.()], nálet: [0.9, (z) => z.nalet?.()],
     nejde: [0.5, (z) => z.nejde?.()], klik: [0.4, (z) => z.klik?.()],
+    'hudba klid': [12, null, 0, ['klid', 0.2]], 'hudba vlna': [12, null, 0, ['vlna', 0.2]], 'hudba boj': [12, null, 0, ['vlna', 1]], 'hudba šéf': [12, null, 0, ['sef', 1]], 'bitva s hudbou': [12, bitva, true, ['vlna', 1]],
   };
   const out = {};
-  for (const [jm, [delka, hraj, stale]] of Object.entries(SCENY)) {
+  for (const [jm, [delka, hraj, stale, hudba]] of Object.entries(SCENY)) {
     localStorage.clear(); const C = new OfflineAudioContext(1, SR * delka, SR); C.close = C.resume = () => Promise.resolve(); window.AudioContext = function () { return C; };
     performance.now = () => 1e4 + C.currentTime * 1000; const { vytvorZvuk } = await import('/src/zvuk.js'), z = vytvorZvuk(); z.start(); for (const h of [z.hudba]) h?.hlasitost?.(0);
-    const kdy = (t) => C.suspend(t).then(() => { hraj(z, t); OfflineAudioContext.prototype.resume.call(C); }); if (!stale) kdy(0.25); else for (let t = 0.05; t < delka; t += 0.05) kdy(t);
+    const pust = OfflineAudioContext.prototype.resume, m = hudba && (await import('/src/hudba.js')).vytvorHudbu(C, z.vystupHudby, 5); if (m) { while (!m.pripraveno) await new Promise((r) => setTimeout(r, 10)); m.krok(...hudba); m.naplno(); m.planuj(1.5); }
+    const kdy = (t) => C.suspend(t).then(() => { hraj?.(z, t); m?.planuj(t + 1.5); pust.call(C); }); if (!stale && !hudba) kdy(0.25); else for (let t = 0.05; t < delka; t += hraj ? 0.05 : 1) kdy(t);
     const buf = await C.startRendering(); out[jm] = Array.from(buf.getChannelData(0), (v) => Math.round(Math.max(-1, Math.min(1, v)) * 32767));
   }
   return out;

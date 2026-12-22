@@ -8,15 +8,15 @@ const TAU = Math.PI * 2, e = Math.exp, sin = Math.sin;
 /** Stavová propust: f(x, kmitočet, q) vrací { d: hloubky, p: pásmo, v: výšky }. */
 export function filtr() { let a = 0, b = 0; const o = { d: 0, p: 0, v: 0 }; return (x, f, q = 1) => { const g = Math.min(1.2, 2 * sin(Math.PI * Math.min(f, SR * 0.16) / SR)); for (let i = 0; i < 2; i++) { a += g * 0.5 * b; const h = x - a - b / q; b += g * 0.5 * h; o.v = h; } o.d = a; o.p = b; return o; }; }
 /** Oscilátor s proměnlivým kmitočtem (fáze se sčítá, takže nelupe). */
-const kmit = () => { let f = 0; return (hz) => sin((f += (hz / SR) * TAU)); };
+export const kmit = () => { let f = 0; return (hz) => sin((f += (hz / SR) * TAU)); };
 /** Měkké ťuknutí do hrnku: základní tón a pár slabých vyšších, které doznívají dřív. */
-const cinknuti = (t, f, k = 9, d = [1, 2]) => (t < 0 || t * k > 7 ? 0 : d.reduce((s, m, i) => s + sin(TAU * f * m * t) * e(-t * k * (1 + i * 1.3)) / (1 + i * 3), 0));
+export const cinknuti = (t, f, k = 9, d = [1, 2]) => (t < 0 || t * k > 7 ? 0 : d.reduce((s, m, i) => s + sin(TAU * f * m * t) * e(-t * k * (1 + i * 1.3)) / (1 + i * 3), 0));
 
 /** Zrnka kukuřice: každé puknutí má vlastní výšku. */
 const pukani = (kdy, r, sum, hz, dozniva) => { const zrna = kdy.map((z) => [z, hz * (0.8 + r() * 0.45), kmit()]), f = filtr(); return (t) => { let a = 0, posl = 0; for (const [z, h, k] of zrna) { const c = t - z; if (c < 0) continue; posl = c; a += k(h * (0.7 + 0.8 * e(-c * 70))) * e(-c * dozniva) * Math.min(1, c * 400); } return a + f(sum(), 640, 0.8).d * e(-posl * 95) * 0.5; }; };
 
 const srovnej = (o) => { let max = 1e-6; for (const x of o) max = Math.max(max, Math.abs(x)); for (let i = 0; i < o.length; i++) o[i] *= 0.92 / max; return o; };
-function vyrob(delka, seminko, hra) {
+export function vyrob(delka, seminko, hra) {
   const n = Math.round(delka * SR), o = new Float32Array(n), r = nahoda(seminko), krok = hra(r, () => r() * 2 - 1);
   for (let i = 0; i < n; i++) o[i] = krok(i / SR) * Math.min(1, i / 48, (n - 1 - i) / 320);
   return srovnej(o);
