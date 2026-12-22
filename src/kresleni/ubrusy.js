@@ -24,6 +24,15 @@ const VZORY = {
     }
     x.globalAlpha = 1;
   },
+  // mramorová linka: velké dlaždice 1 políčko = 1 dlaždice, spáry a sem tam žilka
+  linka(x, P, W, H, k) {
+    x.fillStyle = P.c; x.fillRect(0, 0, W * k, H * k); const m = Math.max(1, k * 0.035);
+    for (let s = 0; s < W; s++) for (let r = 0; r < H; r++) {
+      const n = (s * 5 + r * 11 + s * r) % 7; x.globalAlpha = 1; x.fillStyle = n % 3 ? P.a : P.b; x.fillRect(s * k + m, r * k + m, k - 2 * m, k - 2 * m);
+      if (n < 3) { x.globalAlpha = 0.4; x.strokeStyle = n ? '#ffffff' : P.c; x.lineWidth = k * 0.03; x.beginPath(); x.moveTo(s * k + m, (r + 0.2 + n * 0.25) * k); x.quadraticCurveTo((s + 0.5) * k, (r + 0.1 + n * 0.3) * k, (s + 1) * k - m, (r + 0.75 - n * 0.2) * k); x.stroke(); }
+    }
+    x.globalAlpha = 1;
+  },
   // vlněná deka: široké světlé pruhy křížem, tenké tmavé a žluté nitě
   deka(x, P, W, H, k) {
     x.fillStyle = P.a; x.fillRect(0, 0, W * k, H * k);

@@ -39,4 +39,14 @@ export const MAPY = [
     prekazky: [[18.5, 5.5, 1.3, 'venec'], [0.2, 7, 1.5, 'chaloupka'], [10, 2.5, 0.7, 'svicka'], [5, 5.5, 0.7, 'svicka'], [14, 8.5, 0.7, 'svicka'], [18.5, 12, 1.2, 'cukrovi'], [3, 12, 0.8, 'ozdoba'], [11.5, 5.5, 0.9, 'mandarinky'], [21, 12, 0.7, 'ozdoba']],
     ukazka: [['toustovac', 13, 5, 2], ['peprenka', 15, 5, 2], ['mixer', 18, 3, 1], ['zmrzlina', 15, 9, 1], ['horak', 13, 3, 1], ['placacka', 10, 5, 1], ['peprenka', 12, 8, 1]],
   },
+  { // krátká cesta, zato skoro celá linka volná: rozhoduje, jak věže poskládáš vedle sebe
+    id: 'pulnoc', sloupcu: 22, radku: 13, cukr: 380, drobku: 20, odolnost: 0.85,
+    cesty: [[[-1, 9], [5, 9], [5, 4], [12, 4], [12, 8], [18, 8]]],
+    vlny: { // v noci chodí mlsat ti velcí
+      3: [['snek', 2, 3, 0], ['mravenec', 8, 0.8, 2]], 5: [['rohac', 1, 1, 0]], 7: [['beruska', 8, 1.3, 0]], 10: [['rohac', 2, 7, 0], ['blecha', 14, 0.5, 4]],
+      12: [['srsen', 2, 5, 0], ['mravenec', 16, 0.5, 3]], 14: [['blecha', 34, 0.26, 0]], 16: [['rohac', 2, 6, 0], ['snek', 10, 1.4, 3]], 20: [['rohac', 3, 6, 0], ['srsen', 2, 6, 5], ['blecha', 20, 0.4, 8]],
+    },
+    prekazky: [[8.5, 11, 1.3, 'prkenko'], [16, 1, 1.2, 'budik'], [1, 1, 0.8, 'mleko'], [20.5, 11.5, 0.9, 'mleko']],
+    ukazka: [['peprenka', 10, 6, 2], ['toustovac', 14, 6, 2], ['mixer', 13, 3, 2], ['zmrzlina', 10, 3, 1], ['horak', 13, 9, 1], ['placacka', 15, 9, 1], ['peprenka', 14, 4, 2]],
+  },
 ];

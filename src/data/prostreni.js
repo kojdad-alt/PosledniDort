@@ -22,5 +22,10 @@ export const PROSTRENI = {
     cesta: { barva: 0xd79a5c, okraj: 0xfff8ec, drobky: [0xffffff, 0xd7263d, 0xffffff, 0x3aa35c] }, vchod: 'dira', okoli: 0x1c1210, mrizka: 0xbff5c8, sero: 'rgba(24,10,44,.22)', prostredi: 'vanoce',
     svetlo: { barva: 0xffcf96, sila: 2, odkud: [-13, 30, 10], nebe: 0xb4c2f0, zem: 0x9a5f3c, rozptyl: 1.25 },
   },
+  pulnoc: {
+    ubrus: { vzor: 'linka', a: '#8fa3c4', b: '#a9bbd6', c: '#5f7398', hladky: true }, lem: 0x31415f, stul: [0x2f3d5c, 0x1e2942],
+    cesta: { barva: 0xf0d9a6, okraj: 0x7b6a70, drobky: [0xd9b070, 0xfff0c8] }, vchod: 'dira', okoli: 0x070b18, mrizka: 0x7dffb0, sero: 'rgba(8,14,52,.3)', prostredi: 'noc',
+    svetlo: { barva: 0xd8ecff, sila: 1.7, odkud: [-27, 21, -7], nebe: 0x7f9bea, zem: 0x2c3a66, rozptyl: 1.35 },
+  },
 };
 export const prostreniMapy = (def) => PROSTRENI[def.prostreno ?? def.id] ?? PROSTRENI.snidane;
