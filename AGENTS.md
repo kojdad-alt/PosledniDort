@@ -9,6 +9,8 @@
 - `src/kresleni/` jen čte stav a kreslí. Pravidla dávají vědět přes `h.udalosti` (výstřel, zásah, krádež…), na ně navazují efekty a zvuky v `main.js`.
 - Vzhled mapy je záznam v `src/data/prostreni.js` (ubrus, stůl, cesta, světlo). Překážky jsou v `kresleni/prekazky.js`, vzory ubrusů v `kresleni/ubrusy.js` a okolí stolu v `kresleni/prostredi/`, slité do co nejmíň sítí.
 - `src/ui/` je HTML nad plátnem ve stylu smaltovaného nádobí: bílý smalt, modrý lem.
+- `src/zvuk/vzorky.js` a `src/hudba/` počítají zvuky a písničku do paměti, bez nahrávek. Nová věž, která střílí, potřebuje vlastní vzorek (hlídá test).
+- `sw.js` si soubory hry najde sám z `index.html` a z importů, nic se do něj nepřipisuje. Každý odkazovaný soubor musí existovat (hlídá test). Ikony PNG se kreslí z SVG: `node nastroje/ikony.mjs`.
 - `POLE` = 2 jednotky na políčko. Cesta hmyzu je křivka, `e.d` je ušlá vzdálenost, `e.zpet` znamená, že utíká s drobkem.
 
 ## Pravidla

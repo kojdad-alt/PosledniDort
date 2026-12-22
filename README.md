@@ -13,6 +13,7 @@ Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posled
 - Termit kouše věže, pavouk je zamotává, hovnivál kryje ostatní koulí. Kdo je kdo a jak na něj, ukáže atlas hmyzu.
 - Denní výzva: každý den jiný stůl, čtyři druhy nádobí a dvě zvláštní okolnosti, pro všechny stejné.
 - Hvězdy z dohraných her utratíš v kuchařce za trvalé recepty. K tomu úspěchy a hra, která se sama ukládá.
+- Po prvním spuštění jde hrát i bez internetu a dá se nainstalovat jako aplikace.
 
 | Mapa | V čem je jiná |
 |---|---|
@@ -32,6 +33,7 @@ Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posled
 | C | strhnout pavučinu (nebo klepnout na věž) |
 | A | atlas hmyzu |
 | kolečko, tažení | přiblížit, posunout |
+| M | ztlumit zvuk |
 
 ## Pro vývojáře
 

@@ -178,3 +178,5 @@ button:focus-visible { outline: 4px solid var(--zlata); outline-offset: 2px; }
 @media (max-width: 760px), (max-height: 480px) { .navod { padding: 8px 13px; max-width: 280px; } .navod p { font-size: 15px; } .navod button { padding-top: 5px; } }
 
 @media (prefers-reduced-motion: reduce) { .skody i b, .vlnaBtn.ceka, .sefbar.hrozi, .uvitani img, .uvitani > div { animation: none; } }
+#ui .novinka { display: none; position: absolute; right: calc(16px + var(--vpravo)); top: calc(14px + var(--hore)); padding: 10px 18px; font-size: 16px; font-weight: 800; z-index: 2; } #ui.vMenu .novinka { display: block; }
+@media (max-width: 560px) { #ui .novinka { top: auto; bottom: calc(20px + var(--dole)); right: auto; left: 50%; translate: -50% 0; white-space: nowrap; } }
