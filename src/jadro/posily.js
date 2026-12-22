@@ -1,5 +1,5 @@
 // Lednička: sama nestřílí, ale věže v jejím dosahu jsou rychlejší a silnější. Stejné posily se nesčítají, platí ta nejlepší.
-import { vlastnosti } from '../data/veze.js';
+import { vlastnostiVeze } from './hra.js';
 import { vychlazena } from './souhry.js';
 
 const CO = ['rychlost', 'dmg', 'dosah'];
@@ -16,7 +16,7 @@ export const dosahne = (l, v) => l !== v && v.v.druh !== 'podpora' && Math.hypot
 
 /** Zavolat po každé změně věží: stavba, vylepšení, prodej. */
 export function prepoctiPosily(h) {
-  for (const v of h.veze) { v.v = vlastnosti(v.typ, v.uroven, v.volba); v.posila = null; }
+  for (const v of h.veze) { v.v = vlastnostiVeze(h, v.typ, v.uroven, v.volba); v.posila = null; }
   for (const l of h.veze) {
     if (l.v.druh !== 'podpora' || l.vypnuta) continue;
     for (const v of h.veze) {

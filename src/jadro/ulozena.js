@@ -3,6 +3,7 @@
 import { VEZE } from '../data/veze.js';
 import { SOUHRY } from '../data/souhry.js';
 import { TRIKY } from '../data/triky.js';
+import { RECEPTY } from '../data/kucharka.js';
 import { MIRENI, OBTIZNOST, postav, vylepsi } from './hra.js';
 import { nahoda } from './matika.js';
 
@@ -12,7 +13,7 @@ const cele = (x, jinak = 0) => Math.floor(cislo(x, jinak));
 
 export function zabal(h) {
   return {
-    v: VERZE, mapa: h.mapa.id, obtiznost: h.obtiznost, vlna: h.vlna, cukr: h.cukr, ztraceno: h.ztraceno, cas: h.cas, seminko: h.r.stav(), dalsiId: h.dalsiId, stat: { ...h.stat },
+    v: VERZE, mapa: h.mapa.id, obtiznost: h.obtiznost, vlna: h.vlna, cukr: h.cukr, ztraceno: h.ztraceno, cas: h.cas, seminko: h.r.stav(), dalsiId: h.dalsiId, stat: { ...h.stat }, recepty: [...h.recepty], vyhrano: h.vyhrano, vyplaceno: h.vyplaceno,
     triky: { ...h.triky.ceka }, souhry: Object.fromEntries(Object.entries(h.souhry).map(([id, s]) => [id, s.kolik])),
     veze: h.veze.map((v) => ({ typ: v.typ, s: v.s, r: v.r, uroven: v.uroven, volba: v.volba, mireni: v.mireni, stalo: v.stalo, dmg: Math.round(v.dmg), zabito: v.zabito, pomoc: v.pomoc, nabito: v.nabito, zasoba: v.zasoba, vceli: v.vceli, mimo: v.mimo, sit: v.sit })),
   };
@@ -22,10 +23,10 @@ export function zabal(h) {
 export function nahled(d, mapy) {
   if (!d || typeof d !== 'object' || d.v !== VERZE || !Array.isArray(d.veze)) return null;
   if (!(cele(d.vlna) >= 1) || !Object.hasOwn(OBTIZNOST, d.obtiznost) || !mapy.some((m) => m.id === d.mapa)) return null;
-  return { mapa: d.mapa, obtiznost: d.obtiznost, vlna: cele(d.vlna) };
+  return { mapa: d.mapa, obtiznost: d.obtiznost, vlna: cele(d.vlna), recepty: Array.isArray(d.recepty) ? d.recepty.filter((id) => Object.hasOwn(RECEPTY, id)) : [] };
 }
 
-/** Naplní čerstvou hru (stejná mapa i obtížnost) uloženými daty. Vrátí hru, nebo null, když už v ní nezbyl žádný dort. */
+/** Naplní čerstvou hru (stejná mapa, obtížnost i recepty) uloženými daty. Vrátí hru, nebo null, když už v ní nezbyl žádný dort. */
 export function rozbal(h, d) {
   const ztraceno = cele(d?.ztraceno);
   if (d?.v !== VERZE || !Array.isArray(d.veze) || ztraceno >= h.drobku) return null;
@@ -46,6 +47,6 @@ export function rozbal(h, d) {
   for (const id of Object.keys(SOUHRY)) if (cele(d.souhry?.[id])) h.souhry[id] = { kolik: cele(d.souhry[id]), kdy: -9 };
   h.dalsiId = Math.max(h.dalsiId, cele(d.dalsiId));
   for (const [typ, p] of Object.entries(d.stat?.prodane ?? {})) if (Object.hasOwn(VEZE, typ)) (h.stat.prodane ??= {})[typ] = { dmg: cislo(p?.dmg), zabito: cele(p?.zabito), kusu: cele(p?.kusu) };
-  Object.assign(h, { cukr: cele(d.cukr) + zpatky, vlna: cele(d.vlna), ztraceno, dort: h.drobku - ztraceno, cas: cislo(d.cas), r: nahoda(cele(d.seminko, 1)), stav: 'stavba' });
+  Object.assign(h, { cukr: cele(d.cukr) + zpatky, vlna: cele(d.vlna), ztraceno, dort: h.drobku - ztraceno, vyhrano: Math.min(3, cele(d.vyhrano)), vyplaceno: cele(d.vyplaceno), cas: cislo(d.cas), r: nahoda(cele(d.seminko, 1)), stav: 'stavba' });
   return h;
 }
