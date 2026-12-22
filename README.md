@@ -1,6 +1,6 @@
 # Poslední dort
 
-Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posledního dortu, ty stavíš věže z nádobí: pepřenku, toustovač, mixér, zmrzlinu, hořák a plácačku.
+Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posledního dortu, ty stavíš věže z nádobí: pepřenku, toustovač, mixér, zmrzlinu, hořák, plácačku, popkornovač, ledničku a sklenici medu přímo na cestu.
 
 **[▶ Hrát](https://kojdad-alt.github.io/PosledniDort/)** v prohlížeči, na počítači i na mobilu, zdarma a bez instalace.
 
@@ -19,7 +19,7 @@ Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posled
 
 | Klávesa | Co dělá |
 |---|---|
-| 1–6 | vybrat věž |
+| 1–9 | vybrat věž |
 | mezerník | pustit vlnu, dřívější je za cukr navíc |
 | F, P | rychlost, pauza |
 | U, X, T | vylepšit, prodat, změnit míření |
