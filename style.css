@@ -50,6 +50,8 @@ button:focus-visible { outline: 4px solid var(--zlata); outline-offset: 2px; }
 .hlaska { position: absolute; top: 17%; left: 0; right: 0; text-align: center; font-size: clamp(28px, 6vmin, 56px); font-weight: 800; color: #fff; text-shadow: 0 3px 0 var(--lem2), 0 0 18px rgba(10,20,50,.6); opacity: 0; } .hlaska.ukaz { animation: hlaska 1.8s forwards; }
 #cisla b { position: absolute; left: 0; top: 0; font-size: 17px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 var(--lem2), 0 0 5px var(--lem2); opacity: 0; will-change: transform; } #cisla b.ukaz { animation: leti .8s ease-out forwards; }
 
+.znacky i { position: absolute; left: -19px; top: -40px; width: 38px; height: 38px; filter: drop-shadow(0 2px 2px rgba(20,39,74,.55)); } .znacky svg { width: 100%; height: 100%; display: block; animation: ruka .7s ease-in-out infinite; } @keyframes ruka { 50% { transform: translateY(9px) scale(.9); } }
+
 .obrazovka { position: absolute; inset: 0; pointer-events: auto; display: grid; place-items: center; padding: 18px; background: rgba(20,39,74,.42); overflow: auto; touch-action: pan-y; }
 .obrazovka.menu { background: linear-gradient(90deg, rgba(20,39,74,.62), rgba(20,39,74,.12) 62%, transparent); place-items: center start; padding-left: max(5vw, 18px); }
 .karta { padding: 24px 28px 26px; width: min(470px, 100%); display: grid; gap: 16px; } .karta h1 { font-size: clamp(42px, 8.6vmin, 74px); line-height: .92; font-weight: 800; letter-spacing: -.03em; color: var(--lem); } .karta h2 { font-size: clamp(32px, 6vmin, 48px); font-weight: 800; line-height: 1; color: var(--lem); } .karta p { font-size: 16.5px; line-height: 1.42; } .karta .male { font-size: 14.5px; color: var(--slabe); }

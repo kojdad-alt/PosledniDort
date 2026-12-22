@@ -1,6 +1,6 @@
 // Robot, který hru hraje sám. Slouží k ladění obtížnosti a testům, hráče nahrazovat nemá. um 0..1 = jak dobře volí.
 import { VEZE, cenaVylepseni } from '../data/veze.js';
-import { postav, vylepsi, pustVlnu, krok, muzuStavet, kamStoji } from './hra.js';
+import { postav, vylepsi, pustVlnu, krok, muzuStavet, kamStoji, ocisti } from './hra.js';
 import { slozVlnu } from './vlny.js';
 import { HMYZ } from '../data/hmyz.js';
 import { nahoda } from './matika.js';
@@ -33,6 +33,7 @@ function trikyRobota(b, h) {
 }
 export function tahRobota(b, h) {
   trikyRobota(b, h);
+  for (const v of h.veze) if (v.sit > 0 && b.r() < 0.4 + b.um * 0.6) ocisti(h, v);
   for (let pokusu = 0; pokusu < 12; pokusu++) {
     const pristi = slozVlnu(h.vlna + 1, h.mapa.def.vlny), dalsi = slozVlnu(h.vlna + 2, h.mapa.def.vlny), vzduchu = [...pristi, ...dalsi].some(([d]) => HMYZ[d].let), proti = h.veze.filter((v) => v.typ === 'placacka').length, zem = h.veze.filter((v) => v.typ !== 'placacka');
     let typ;

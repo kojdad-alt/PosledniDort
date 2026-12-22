@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { vytvorMapu } from '../src/jadro/mapa.js';
-import { novaHra, postav, vylepsi, prodej, pustVlnu, krok, muzuStavet, rychlostHmyzu } from '../src/jadro/hra.js';
+import { novaHra, postav, vylepsi, prodej, pustVlnu, krok, muzuStavet, rychlostHmyzu, ocisti } from '../src/jadro/hra.js';
 import { MAPY } from '../src/data/mapy.js';
 import { vlastnosti } from '../src/data/veze.js';
 
@@ -64,4 +64,8 @@ test('lednička posílí sousedy, dvě se nesčítají a prodej posilu zruší',
 test('lednička si počítá, kolik síly přidala', () => {
   const h = bohata(); postav(h, 'peprenka', 8, 6); const l = postav(h, 'lednice', 9, 6), daleko = postav(h, 'lednice', 20, 11); pustVlnu(h);
   for (let i = 0; i < 60 * 20; i++) krok(h); assert.ok(l.pomoc > 0); assert.equal(daleko.pomoc, 0);
+});
+test('zamotaná lednička nechladí, po osvobození zase ano', () => {
+  const h = bohata(), v = postav(h, 'peprenka', 8, 6), zaklad = v.v.rychlost, l = postav(h, 'lednice', 9, 6), s = v.v.rychlost; assert.ok(s > zaklad);
+  l.sit = 25; krok(h); assert.equal(v.v.rychlost, zaklad); ocisti(h, l); krok(h); assert.equal(v.v.rychlost, s);
 });

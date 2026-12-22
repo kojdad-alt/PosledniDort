@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { vytvorMapu, POLE } from '../src/jadro/mapa.js';
-import { novaHra, postav, vylepsi, prodej, pustVlnu, krok, muzuStavet, hvezdy } from '../src/jadro/hra.js';
+import { novaHra, postav, vylepsi, prodej, pustVlnu, krok, muzuStavet, hvezdy, vypust, ocisti, mimoProvoz } from '../src/jadro/hra.js';
 import { odehraj } from '../src/jadro/robot.js';
 import { MAPY } from '../src/data/mapy.js';
 import { VEZE, vlastnosti } from '../src/data/veze.js';
@@ -63,6 +63,41 @@ test('bez obrany hra skončí prohrou, drobky se neztrácejí ani nemnoží', ()
 test('plácačka nevidí mravence a toustovač mouchy', () => {
   const h = novaHra(mapa); h.cukr = 9999; for (const p of volne(200).filter((_, i) => i % 9 === 0)) postav(h, 'placacka', ...p);
   pustVlnu(h); kroky(h, 12); assert.equal(h.stat.zabito, 0);
+});
+
+// ---------- schopnosti hmyzu ----------
+/** Věž nejblíž k místu, kde bude hmyz po d jednotkách cesty. */
+const uCesty = (h, typ, d, nejmin = 0) => { h.cukr = 99999; const p = mapa.kde(0, d, false, {}), k = (s, r) => { const q = mapa.stred(s, r); return Math.hypot(q.x - p.x, q.z - p.z); }; return postav(h, typ, ...volne(999).filter(([s, r]) => k(s, r) >= nejmin).sort((a, b) => k(...a) - k(...b))[0]); };
+
+test('termit u věže zastaví, vyřadí ji a ta se po chvíli vzpamatuje', () => {
+  const h = novaHra(mapa), v = uCesty(h, 'peprenka', 20), e = vypust(h, 'termit', 0, 1, 16); e.hp = 1e6;
+  let stal = false; for (let i = 0; i < 60 * 8 && !mimoProvoz(v); i++) { const d = e.d; krok(h); if (e.d === d) stal = true; }
+  assert.ok(stal && mimoProvoz(v)); const dmg = v.dmg; kroky(h, 3); assert.equal(v.dmg, dmg, 'vyřazená věž střílí');
+  kroky(h, 4); assert.ok(!mimoProvoz(v)); assert.equal(v.mimoKym, 'termit');
+});
+test('kdo termita dostane včas, o věž nepřijde', () => {
+  const h = novaHra(mapa), v = uCesty(h, 'zmrzlina', 20), e = vypust(h, 'termit', 0, 1, 16);
+  while (!e.hryze) krok(h); e.hp = 0.001; e.horiCas = 1; e.hori = 9; kroky(h, 3); assert.ok(!e.zije && !mimoProvoz(v));
+});
+test('pavouk věž zamotá a klepnutí ji osvobodí', () => {
+  const h = novaHra(mapa), v = uCesty(h, 'peprenka', 20, 3), e = vypust(h, 'pavouk', 0, 1, 12); e.hp = 1e6;
+  for (let i = 0; i < 60 * 9 && !v.sit; i++) krok(h);
+  assert.ok(v.sit > 20 && mimoProvoz(v)); kroky(h, 2); assert.ok(mimoProvoz(v), 'sama se nestrhne'); assert.ok(ocisti(h, v)); assert.ok(!mimoProvoz(v)); assert.equal(ocisti(h, v), false);
+});
+test('koule hovniválu zastaví pepř, toust ji přeletí', () => {
+  const zkus = (typ) => { const h = novaHra(mapa); uCesty(h, typ, 24, 3); const b = vypust(h, 'hovnival', 0, 1, 22), m = vypust(h, 'mravenec', 0, 1, 20); m.hp = m.max = 1e6; b.hp = b.max = 1e6; b.koule = b.kouleMax = 1e6; kroky(h, 4); return { koule: b.kouleMax - b.koule, zraneni: 2e6 - m.hp - b.hp }; };
+  const pepr = zkus('peprenka'), toust = zkus('toustovac'); assert.ok(pepr.koule > 0); assert.equal(pepr.zraneni, 0); assert.ok(toust.zraneni > 0); assert.equal(toust.koule, 0);
+});
+test('rychlejší hmyz se zařadí za kouli a nepředběhne ji', () => {
+  const h = novaHra(mapa), b = vypust(h, 'hovnival', 0, 1, 10), m = vypust(h, 'mravenec', 0, 1, 7); kroky(h, 12); assert.ok(m.d < b.d && b.d - m.d < 5); b.koule = 0; kroky(h, 6); assert.ok(m.d > b.d, 'bez koule ji předběhne');
+});
+test('hovnivál bez koule zrychlí', () => {
+  const h = novaHra(mapa), v = uCesty(h, 'peprenka', 24), b = vypust(h, 'hovnival', 0, 1, 20); b.hp = b.max = 1e6; const t0 = b.tempo; for (let i = 0; i < 3600 && b.koule > 0; i++) { b.d = 22; krok(h); } assert.equal(b.koule, 0); assert.ok(b.tempo > t0 && v.vystrel < 2);
+});
+test('můra odbočí k hořáku, zhasíná ho a pak zase letí k dortu', () => {
+  const h = novaHra(mapa); h.cukr = 9999; const p = mapa.kde(0, mapa.delka(0, true) / 2, true, {}), misto = volne(999).map((q) => [q, mapa.stred(...q)]).sort((a, b) => Math.hypot(a[1].x - p.x, a[1].z - p.z) - Math.hypot(b[1].x - p.x, b[1].z - p.z))[4][0], v = postav(h, 'horak', ...misto), e = vypust(h, 'mura', 0, 1); e.hp = 1e6;
+  for (let i = 0; i < 60 * 20 && !mimoProvoz(v); i++) krok(h);
+  assert.ok(mimoProvoz(v) && Math.hypot(e.x - v.x, e.z - v.z) < 3); const d = e.d; kroky(h, 9); assert.ok(!mimoProvoz(v)); assert.ok(e.d > d + 3); kroky(h, 3); assert.equal(Math.hypot(e.ox, e.oz), 0);
 });
 
 test('stejné semínko a tahy = stejný průběh', () => {

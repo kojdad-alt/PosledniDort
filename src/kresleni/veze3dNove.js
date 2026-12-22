@@ -69,7 +69,7 @@ export const STAVBA_NOVE = {
 };
 
 /** Šipky nahoru u věží, kterým pomáhá lednička. nahled = kam se právě staví nová {x, z, dosah}. */
-export function vytvorZnacky(scena) {
+export function vytvorVlocky(scena) {
   const N = 90, o = new T.Object3D(), m = new T.InstancedMesh(slij([[kuz(0.24, 0.24, 4), 0xffffff, 0, 0.26, 0, 0, Math.PI / 4, 0, 1, 1, 0.55], [kv(0.15, 0.24, 0.13), 0xffffff, 0, 0.05, 0]]), new T.MeshBasicMaterial({ color: 0x19b8d8 }), N); m.frustumCulled = false; scena.add(m);
   return { krok(h, cas, nahled) {
     let i = 0; for (const v of h.veze) { if (i >= N || v.v.druh === 'podpora' || !(v.posila || (nahled && Math.hypot(v.x - nahled.x, v.z - nahled.z) <= nahled.dosah))) continue; const nov = !v.posila; o.position.set(v.x + 0.72, 0.34 + Math.sin(cas * 4 + v.id) * 0.08, v.z + 1.02); o.scale.setScalar(nov ? 1.7 : 1.3); o.updateMatrix(); m.setMatrixAt(i++, o.matrix); }

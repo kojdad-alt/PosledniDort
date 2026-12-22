@@ -18,7 +18,7 @@ export const dosahne = (l, v) => l !== v && v.v.druh !== 'podpora' && Math.hypot
 export function prepoctiPosily(h) {
   for (const v of h.veze) { v.v = vlastnosti(v.typ, v.uroven, v.volba); v.posila = null; }
   for (const l of h.veze) {
-    if (l.v.druh !== 'podpora') continue;
+    if (l.v.druh !== 'podpora' || l.vypnuta) continue;
     for (const v of h.veze) {
       if (!dosahne(l, v)) continue;
       const p = (v.posila ??= { od: {} });
