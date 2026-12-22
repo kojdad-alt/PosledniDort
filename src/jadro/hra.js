@@ -5,6 +5,7 @@ import { VEZE, vlastnosti, cenaVylepseni } from '../data/veze.js';
 import { slozVlnu, sila, odmena, VLNY } from './vlny.js';
 import { prepoctiPosily, pripisPomoc } from './posily.js';
 import { krokPasti } from './past.js';
+import { noveTriky, krokTriku } from './triky.js';
 
 export const DT = 1 / 60;
 export const MIRENI = ['prvni', 'posledni', 'silny', 'blizky'];
@@ -14,7 +15,7 @@ export function novaHra(mapa, { obtiznost = 'stredni', seminko = 1 } = {}) {
   const O = OBTIZNOST[obtiznost];
   return {
     mapa, obtiznost, O, r: nahoda(seminko), cas: 0, cukr: Math.round(mapa.def.cukr * O.cukr), vlna: 0, cilVln: VLNY.length, stav: 'stavba',
-    dort: mapa.def.drobku, drobku: mapa.def.drobku, ztraceno: 0, veze: [], hmyz: [], strely: [], fronta: [], doVlny: 0, dalsiId: 1, udalosti: [], stat: { zabito: 0, vydelano: 0, vraceno: 0 },
+    dort: mapa.def.drobku, drobku: mapa.def.drobku, ztraceno: 0, veze: [], hmyz: [], strely: [], fronta: [], doVlny: 0, dalsiId: 1, udalosti: [], triky: noveTriky(), stat: { zabito: 0, vydelano: 0, vraceno: 0 },
   };
 }
 
@@ -58,7 +59,7 @@ export function pustVlnu(h) {
 }
 function vypust(h, druh, cesta, vlna, d = 0) {
   const T = HMYZ[druh], m = sila(vlna) * h.O.hp * (h.mapa.def.odolnost ?? 1), hp = T.hp * m;
-  const e = { id: h.dalsiId++, druh, T, cesta, vlna, d, x: 0, z: 0, smer: 0, hp, max: hp, stit: (T.stit ?? 0) * m, stitMax: (T.stit ?? 0) * m, zpomal: 0, zpomalCas: 0, zmraz: 0, hori: 0, horiCas: 0, horiOd: 0, zran: 1, zranCas: 0, lep: 0, lepil: 0, medCas: 0, mekky: 0, nese: 0, zpet: false, faze: h.r() * 6.28, bok: (h.r() - 0.5) * 1.1, zasah: 9, bezStitu: 0, zije: true };
+  const e = { id: h.dalsiId++, druh, T, cesta, vlna, d, x: 0, z: 0, smer: 0, hp, max: hp, stit: (T.stit ?? 0) * m, stitMax: (T.stit ?? 0) * m, zpomal: 0, zpomalCas: 0, zmraz: 0, hori: 0, horiCas: 0, horiOd: 0, zran: 1, zranCas: 0, lep: 0, lepil: 0, medCas: 0, mekky: 0, mokry: 0, nese: 0, zpet: false, faze: h.r() * 6.28, bok: (h.r() - 0.5) * 1.1, zasah: 9, bezStitu: 0, zije: true };
   misto(h, e); h.hmyz.push(e); return e;
 }
 function misto(h, e) {
@@ -171,7 +172,7 @@ export function krok(h) {
   for (const e of h.hmyz) {
     if (!e.zije) continue;
     if (e.horiCas > 0) { e.horiCas -= DT; const x = e.hori * DT * e.zran; if (e.horiOd) e.horiOd.dmg += Math.min(e.hp, x); e.hp -= x; if (e.horiCas <= 0) e.hori = 0; if (e.hp <= 0) { zabij(h, e, e.horiOd); continue; } }
-    e.zpomalCas -= DT; if (e.zpomalCas <= 0) e.zpomal = 0; e.zmraz -= DT; e.lep -= DT; e.medCas -= DT; e.mekky -= DT; e.zranCas -= DT; if (e.zranCas <= 0) e.zran = 1; e.zasah += DT; e.bezStitu += DT;
+    e.zpomalCas -= DT; if (e.zpomalCas <= 0) e.zpomal = 0; e.zmraz -= DT; e.lep -= DT; e.medCas -= DT; e.mekky -= DT; e.mokry -= DT; e.zranCas -= DT; if (e.zranCas <= 0) e.zran = 1; e.zasah += DT; e.bezStitu += DT;
     if (e.stitMax && e.bezStitu > 3 && e.stit < e.stitMax) e.stit = Math.min(e.stitMax, e.stit + e.stitMax * 0.4 * DT);
     const k = rychlostHmyzu(e) * DT;
     e.d += e.zpet ? -k : k; e.faze += k * 5;
@@ -181,6 +182,7 @@ export function krok(h) {
     } else if (e.zpet && e.d <= 0) { e.zije = false; h.ztraceno += e.nese; h.udalosti.push({ typ: 'utek', x: e.x, z: e.z, kolik: e.nese }); continue; }
     misto(h, e);
   }
+  krokTriku(h, { zran, plocha });
   for (const t of h.veze) strilej(h, t);
   for (const s of h.strely) { const byl = s.cil.zije; letStrely(h, s); if (!s.zije && s.v.retez && byl) retez(h, s.vez, s.cil, s.v.retez, s.v.dmg); }
   if (h.strely.length) h.strely = h.strely.filter((s) => s.zije);

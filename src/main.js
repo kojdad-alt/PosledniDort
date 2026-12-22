@@ -5,12 +5,15 @@ import * as J from './jadro/hra.js';
 import { tlum, omez } from './jadro/matika.js';
 import { MAPY } from './data/mapy.js';
 import * as kampan from './jadro/kampan.js';
+import { TRIKY } from './data/triky.js';
 import { VEZE, cenaVylepseni } from './data/veze.js';
 import { postavStul } from './kresleni/stul.js';
 import { postavVez } from './kresleni/veze3d.js';
 import { STRELY_NOVE, vytvorZnacky } from './kresleni/veze3dNove.js';
 import { vytvorHmyz } from './kresleni/hmyz3d.js';
 import { vytvorEfekty } from './kresleni/castice.js';
+import { muzuTrik, kamTrik, pouzijTrik } from './jadro/triky.js';
+import { vytvorTriky3d, ikonyTriku } from './kresleni/triky3d.js';
 import { vytvorRozhrani, TYPY } from './ui/rozhrani.js';
 import { vytvorZvuk } from './zvuk.js';
 import { t } from './texty.js';
@@ -32,11 +35,12 @@ function vyfotVeze() {
   const c = document.createElement('canvas'), f = new T.WebGLRenderer({ canvas: c, alpha: true, antialias: true, preserveDrawingBuffer: true }), s = new T.Scene(), k = new T.PerspectiveCamera(26, 1, 0.1, 50), o = {};
   f.setSize(176, 176); f.toneMapping = T.NeutralToneMapping; k.position.set(2.7, 3.5, 4.6); k.lookAt(0, 0.86, 0); const l = new T.DirectionalLight(0xfff4df, 3); l.position.set(-3, 6, 5); s.add(l, new T.HemisphereLight(0xe6f1ff, 0xbfa58a, 1.7));
   for (const typ of TYPY) { const m = postavVez(typ, 0); m.krok({ smer: 0.5, cil: 0, vystrel: 9, id: 0, v: { dosah: 3 } }, 0, 1); m.koren.scale.setScalar(typ === 'placacka' ? 0.8 : typ === 'mixer' ? 0.95 : 1); s.add(m.koren); f.render(s, k); o[typ] = c.toDataURL(); s.remove(m.koren); }
+  for (const [id, m] of Object.entries(ikonyTriku())) { s.add(m); f.render(s, k); o[id] = c.toDataURL(); s.remove(m); }
   f.dispose(); return o;
 }
 
-const scena = new T.Scene(), kam = new T.PerspectiveCamera(27, 1, 5, 400), zvuk = vytvorZvuk(), efekty = vytvorEfekty(scena), hmyz = vytvorHmyz(scena, kam), znacky = vytvorZnacky(scena);
-let mapa, stul, h, stav = 'menu', modely = new Map(), vyber = null, vez = null, rych = 1, zbytek = 0, cas = 0, treseni = 0;
+const scena = new T.Scene(), kam = new T.PerspectiveCamera(27, 1, 5, 400), zvuk = vytvorZvuk(), efekty = vytvorEfekty(scena), hmyz = vytvorHmyz(scena, kam), znacky = vytvorZnacky(scena), triky3d = vytvorTriky3d(scena, efekty);
+let mapa, stul, h, stav = 'menu', modely = new Map(), vyber = null, vez = null, miri = null, cilTriku = null, mys = null, rych = 1, zbytek = 0, cas = 0, treseni = 0;
 const pohled = { x: 0, z: 0, priblizeni: 1, cx: 0, cz: 0, cp: 1 };
 
 // ---------- kamera ----------
@@ -73,7 +77,7 @@ function cislo(text, x, y, z, barva = '#fff') { bod3.set(x, y, z).project(kam); 
 
 // ---------- akce hráče ----------
 function pripravMapu(id) { if (mapa?.id === id) return; stul?.zahod(); mapa = vytvorMapu(MAPY.find((m) => m.id === id) ?? MAPY[0]); stul = postavStul(scena, mapa); postavMrizku(); rozmer(); }
-function novaHra() { for (const m of modely.values()) { scena.remove(m.koren); m.zahod(); } modely = new Map(); pripravMapu(prohlizena); nova = null; h = J.novaHra(mapa, { obtiznost: nast.obtiznost, seminko: (Math.random() * 1e6) | 0 }); vyber = null; vez = null; zbytek = 0; ukazDucha(null); Object.assign(pohled, { cx: 0, cz: 0, cp: 1 }); }
+function novaHra() { for (const m of modely.values()) { scena.remove(m.koren); m.zahod(); } modely = new Map(); pripravMapu(prohlizena); nova = null; h = J.novaHra(mapa, { obtiznost: nast.obtiznost, seminko: (Math.random() * 1e6) | 0 }); vyber = null; vez = null; miri = null; zbytek = 0; ukazDucha(null); triky3d.vymaz(); Object.assign(pohled, { cx: 0, cz: 0, cp: 1 }); }
 const akce = {
   hrat() { if (!odemcena(prohlizena)) return; novaHra(); stav = 'hra'; R.zavriObr(); R.ukaz(true); }, znovu() { akce.hrat(); }, dal() { stav = 'hra'; R.zavriObr(); R.ukaz(true); },
   menu() { novaHra(); stav = 'menu'; R.ukaz(false); ukazMenu(); ukazkaDoMenu(); },
@@ -82,10 +86,16 @@ const akce = {
   dalsiMapa() { const d = kampan.nasledujici(mapa.id); if (!d || !odemcena(d)) return; prohlizena = nast.mapa = d; uloz('nastaveni', nast); akce.hrat(); },
   pauza() { if (stav === 'hra') { stav = 'pauza'; R.pauza(); } else if (stav === 'pauza') { stav = 'hra'; R.zavriObr(); } }, zvuk() { zvuk.prepni(); R.pauza(); },
   rychlost() { rych = rych % 3 + 1; }, vybrana: () => vyber,
-  vyber(typ) { if (stav !== 'hra') return; if (vyber === typ) typ = null; if (typ && h.cukr < VEZE[typ].urovne[0].cena) { R.nejde(); zvuk.nejde(); typ = null; } else zvuk.klik(); vyber = typ; vez = null; R.popis(typ); ukazDucha(typ); kurzor = null; },
+  vyber(typ) { if (stav !== 'hra') return; if (vyber === typ) typ = null; if (typ && h.cukr < VEZE[typ].urovne[0].cena) { R.nejde(); zvuk.nejde(); typ = null; } else zvuk.klik(); vyber = typ; vez = null; miri = null; R.popis(typ); ukazDucha(typ); kurzor = null; },
+  miri: () => miri,
+  trik(id) { // druhé klepnutí na stejné tlačítko míření zruší
+    if (stav !== 'hra') return; if (miri === id) return akce.zrus();
+    if (!muzuTrik(h, id)) { R.nejdeTrik(id); zvuk.nejde(); return; }
+    akce.zrus(); miri = id; cilTriku = mys && naStole(...mys) ? { x: bod3.x, z: bod3.z } : null; R.popis(id); zvuk.klik();
+  },
   vlna() { if (stav === 'hra' && J.pustVlnu(h)) zvuk.vlna(); },
   vylepsi(volba) { if (!vez) return; if (vez.uroven === 2 && !volba) return; if (J.vylepsi(h, vez, volba ?? null)) return; R.nejde(); zvuk.nejde(); },
-  prodej() { if (vez) { J.prodej(h, vez); vez = null; } }, mireni() { if (vez) { vez.mireni = J.MIRENI[(J.MIRENI.indexOf(vez.mireni) + 1) % 4]; zvuk.klik(); } }, zrus() { vyber = null; vez = null; R.popis(null); ukazDucha(null); },
+  prodej() { if (vez) { J.prodej(h, vez); vez = null; } }, mireni() { if (vez) { vez.mireni = J.MIRENI[(J.MIRENI.indexOf(vez.mireni) + 1) % 4]; zvuk.klik(); } }, zrus() { vyber = null; vez = null; miri = null; R.popis(null); ukazDucha(null); },
 };
 const R = vytvorRozhrani(ui, akce, vyfotVeze(), zvuk);
 function ukazMenu() { R.menu({ ...nast, mapa: prohlizena }, { rekord, odemcena }); }
@@ -99,23 +109,31 @@ function klepni(x, y, dotyk) {
   if (dotyk && (!kurzor || kurzor[0] !== s || kurzor[1] !== q)) { kurzor = [s, q]; return; }
   if (J.postav(h, vyber, s, q)) { if (h.cukr < VEZE[vyber].urovne[0].cena) akce.zrus(); kurzor = null; } else { R.nejde(); zvuk.nejde(); }
 }
+/** Míření trikem: prst nebo myš ukazuje, puštění trik použije. Puštění mimo stůl nebo na tlačítku ho zruší. */
+function miritTrikem(x, y) { const p = naStole(x, y); cilTriku = p ? { x: p.x, z: p.z } : null; }
+function pustTrik(e) {
+  miritTrikem(e.clientX, e.clientY); if (document.elementFromPoint(e.clientX, e.clientY) !== platno) return akce.zrus();
+  if (cilTriku && pouzijTrik(h, miri, cilTriku.x, cilTriku.z)) { miri = null; R.popis(null); } else { zvuk.nejde(); if (h.stav !== 'vlna') akce.zrus(); }
+}
 const prsty = new Map(); let tah = null;
-platno.addEventListener('pointerdown', (e) => { zvuk.start(); platno.setPointerCapture(e.pointerId); prsty.set(e.pointerId, [e.clientX, e.clientY]); if (prsty.size === 1) tah = { x: e.clientX, y: e.clientY, cx: pohled.cx, cz: pohled.cz, hybal: false, tl: e.button }; else { const [a, b] = [...prsty.values()]; tah = { stip: Math.hypot(a[0] - b[0], a[1] - b[1]), cp: pohled.cp, hybal: true }; } });
+platno.addEventListener('pointerdown', (e) => { zvuk.start(); platno.setPointerCapture(e.pointerId); prsty.set(e.pointerId, [e.clientX, e.clientY]); if (prsty.size === 1) tah = { x: e.clientX, y: e.clientY, cx: pohled.cx, cz: pohled.cz, hybal: false, tl: e.button, mir: !!miri && e.button !== 2 }; else { const [a, b] = [...prsty.values()]; tah = { stip: Math.hypot(a[0] - b[0], a[1] - b[1]), cp: pohled.cp, hybal: true }; } if (tah.mir) miritTrikem(e.clientX, e.clientY); });
 platno.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'mouse') { mys = [e.clientX, e.clientY]; if (miri) miritTrikem(...mys); }
   if (e.pointerType === 'mouse' && vyber && stav === 'hra') { const p = naStole(e.clientX, e.clientY); kurzor = p ? mapa.pole(p.x, p.z) : null; }
   if (!prsty.has(e.pointerId) || !tah) return; prsty.set(e.pointerId, [e.clientX, e.clientY]);
   if (tah.stip) { const [a, b] = [...prsty.values()]; if (b) pohled.cp = omez(tah.cp * Math.hypot(a[0] - b[0], a[1] - b[1]) / tah.stip, 1, 3); return; }
+  if (tah.mir) { if (miri) miritTrikem(e.clientX, e.clientY); return; }
   const dx = e.clientX - tah.x, dy = e.clientY - tah.y; if (Math.hypot(dx, dy) > 9) tah.hybal = true;
   if (tah.hybal) { const k = 2 * zakladDal / pohled.priblizeni * Math.tan((kam.fov / 2) * Math.PI / 180) / innerHeight; pohled.cx = tah.cx - dx * k; pohled.cz = tah.cz - dy * k * 1.2; }
 });
-const pust = (e) => { if (tah && !tah.hybal && prsty.size === 1 && e.type === 'pointerup') { if (tah.tl === 2) akce.zrus(); else klepni(e.clientX, e.clientY, e.pointerType !== 'mouse'); } prsty.delete(e.pointerId); if (!prsty.size) tah = null; };
+const pust = (e) => { if (tah?.mir && miri) { if (e.type === 'pointerup') pustTrik(e); else akce.zrus(); } else if (tah && !tah.mir && !tah.hybal && prsty.size === 1 && e.type === 'pointerup') { if (tah.tl === 2) akce.zrus(); else klepni(e.clientX, e.clientY, e.pointerType !== 'mouse'); } prsty.delete(e.pointerId); if (!prsty.size) tah = null; };
 platno.addEventListener('pointerup', pust); platno.addEventListener('pointercancel', pust); platno.addEventListener('contextmenu', (e) => e.preventDefault());
 platno.addEventListener('wheel', (e) => { e.preventDefault(); pohled.cp = omez(pohled.cp * Math.exp(-e.deltaY * 0.0012), 1, 3); }, { passive: false });
 addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey) return; const c = +e.key;
   if (stav === 'menu' && /^Arrow(Left|Right)$/.test(e.key)) { const d = (e.key === 'ArrowLeft' ? kampan.predchozi : kampan.nasledujici)(prohlizena); if (d) akce.mapa(d); return; }
-  if (e.key === 'Escape') { if (stav === 'hra' && (vyber || vez)) akce.zrus(); else akce.pauza(); } else if (e.code === 'KeyP') akce.pauza(); else if (e.code === 'KeyM') { zvuk.prepni(); if (stav === 'pauza') R.pauza(); } else if (stav !== 'hra') return;
-  else if (c >= 1 && c <= TYPY.length) akce.vyber(TYPY[c - 1]); else if (e.code === 'Space') { e.preventDefault(); akce.vlna(); } else if (e.code === 'KeyF') akce.rychlost(); else if (e.code === 'KeyU') akce.vylepsi(); else if (e.code === 'KeyX') akce.prodej(); else if (e.code === 'KeyT') akce.mireni();
+  if (e.key === 'Escape') { if (stav === 'hra' && (vyber || vez || miri)) akce.zrus(); else akce.pauza(); } else if (e.code === 'KeyP') akce.pauza(); else if (e.code === 'KeyM') { zvuk.prepni(); if (stav === 'pauza') R.pauza(); } else if (stav !== 'hra') return;
+  else if (c >= 1 && c <= TYPY.length) akce.vyber(TYPY[c - 1]); else if (e.code === 'Space') { e.preventDefault(); akce.vlna(); } else if (e.code === 'KeyF') akce.rychlost(); else if (e.code === 'KeyU') akce.vylepsi(); else if (e.code === 'KeyX') akce.prodej(); else if (e.code === 'KeyT') akce.mireni(); else for (const [id, T] of Object.entries(TRIKY)) if (e.code === 'Key' + T.klavesa) akce.trik(id);
 });
 addEventListener('resize', rozmer); document.addEventListener('visibilitychange', () => { if (document.hidden && stav === 'hra' && h.stav === 'vlna') akce.pauza(); });
 
@@ -137,6 +155,9 @@ function udalosti() {
     case 'vystrel': zvuk.vystrel(u.vez.typ); break;
     case 'zasah': if (u.vez === 'zmrzlina') { efekty.kusy(u.x, u.let ? VZDUCH : 0.4, u.z, [0xffb3d1, 0xffffff], 5, 4); efekty.kruh(u.x, u.z, 1.7, 0xbfe6ff); } else if (u.vez === 'placacka') { efekty.jiskry(u.x, VZDUCH + 0.4, u.z, 0xffffff, 7, 7); } else if (u.vez === 'popkorn') efekty.kusy(u.x, u.let ? VZDUCH : 0.4, u.z, [0xfffbef, 0xfff0c2, 0xf2b84b], 3, 4); else if (u.vez === 'med') efekty.jiskry(u.x, u.let ? VZDUCH : 0.5, u.z, 0xffc21f, 4, 4); else efekty.kusy(u.x, u.let ? VZDUCH : 0.4, u.z, [0x2b2320], 2, 3); zvuk.zasah(); break;
     case 'lep': efekty.kusy(u.x, 0.15, u.z, [0xffac1c, 0xffd06a], 5, 3); efekty.kruh(u.x, u.z, 1, 0xffc53d); zvuk.lep(); break;
+    case 'trik': zvuk[u.id](); if (u.id === 'mleko') { efekty.kusy(u.x, 0.4, u.z, [0xffffff, 0xe3eefb], 22, 9); efekty.kruh(u.x, u.z, 3.4, 0xffffff); } break;
+    case 'drc': efekty.kusy(u.x, 0.4, u.z, [0xfff3dc, 0xd79a5b], 5, 6); efekty.kruh(u.x, u.z, 1.3, 0xfff3dc); zvuk.dopad(); treseni = Math.max(treseni, 0.35); break;
+    case 'plac': efekty.kruh(u.x, u.z, u.r * 1.3, 0xffffff); efekty.kruh(u.x, u.z, u.r * 0.8, 0xffe0a3); efekty.dym(u.x, 0.2, u.z, 0xfff3dc, 9, 7); efekty.jiskry(u.x, 0.6, u.z, 0xffe96b, 12, 9); treseni = Math.max(treseni, 0.75); zvuk.plac(); break;
     case 'dopad': efekty.kusy(u.x, 0.3, u.z, [0xd99a4e, 0xf6d69a, 0x8a5229], 14, 8); efekty.kruh(u.x, u.z, u.r, 0xffe0a3); efekty.dym(u.x, 0.2, u.z, 0xf6e3c0, 4, 3); zvuk.dopad(); break;
     case 'blesk': for (let i = 0; i <= 7; i++) efekty.jiskry(u.x + (u.x2 - u.x) * i / 7, VZDUCH + 0.4 + (Math.random() - 0.5) * 0.5, u.z + (u.z2 - u.z) * i / 7, 0xffe96b, 1, 1); break;
     case 'stit': efekty.jiskry(u.x, 0.7, u.z, 0x7fd4ff, 12, 6); break;
@@ -169,12 +190,12 @@ function krok(dt) {
   dosah.visible = false; mrizka.visible = !!vyber && stav === 'hra' && !VEZE[vyber].cesta; mrizkaC.visible = !!vyber && stav === 'hra' && !!VEZE[vyber].cesta; let nahled = null;
   if (duch) { const ok = kurzor && J.muzuStavet(h, duch.typ, ...kurzor), nad = kurzor && kurzor[0] >= 0 && kurzor[1] >= 0 && kurzor[0] < mapa.W && kurzor[1] < mapa.H; duch.m.koren.visible = !!nad; if (nad) { const p = J.kamStoji(h, duch.typ, ...kurzor), na = J.mistoPro(h, duch.typ, ...kurzor) ? p : mapa.stred(...kurzor); if (VEZE[duch.typ].cesta) duch.m.hlava.rotation.y = p.smer; if (VEZE[duch.typ].druh === 'podpora') nahled = { x: p.x, z: p.z, dosah: VEZE[duch.typ].urovne[0].dosah }; p.x = na.x; p.z = na.z; duch.m.koren.position.set(p.x, 0, p.z); ukazDosah(p.x, p.z, VEZE[duch.typ].urovne[0].dosah, ok); } }
   else if (vez && stav === 'hra') ukazDosah(vez.x, vez.z, vez.v.dosah);
-  znacky.krok(h, cas, nahled); posunKameru(dt); if (stav === 'menu' && innerWidth > innerHeight) kam.setViewOffset(innerWidth, innerHeight, -innerWidth * 0.13, 0, innerWidth, innerHeight); else kam.clearViewOffset();
-  if (stav !== 'menu') R.krok(h, vyber, vez, rych);
+  znacky.krok(h, cas, nahled); if (miri && (stav === 'menu' || stav === 'konec' || h.stav !== 'vlna')) akce.zrus(); triky3d.krok(h, cas, stav === 'pauza' ? 0 : dt, miri && cilTriku ? { id: miri, ...cilTriku, kam: kamTrik(h, miri, cilTriku.x, cilTriku.z) } : null); posunKameru(dt); if (stav === 'menu' && innerWidth > innerHeight) kam.setViewOffset(innerWidth, innerHeight, -innerWidth * 0.13, 0, innerWidth, innerHeight); else kam.clearViewOffset();
+  if (stav !== 'menu') R.krok(h, vyber, vez, rych, miri);
   r.render(scena, kam);
 }
 let minule = performance.now(), mereno = 0, snimku = 0;
 function smycka(ted) { requestAnimationFrame(smycka); const dt = Math.min(0.1, (ted - minule) / 1000); minule = ted; mereno += dt; snimku++; if (mereno > 2.5) { if (snimku / mereno < 40 && hustota > 0.75) { hustota = Math.max(0.75, hustota * 0.8); rozmer(); } mereno = 0; snimku = 0; } krok(dt); }
 akce.menu();
-if (dotaz.has('test')) window.__dort = { krok, akce, J, r, get h() { return h; }, get mapa() { return mapa; }, get stav() { return stav; }, set vez(v) { vez = v; }, set kurzor(k) { kurzor = k; }, naObrazovku(x, z) { bod3.set(x, 0, z).project(kam); return [(bod3.x + 1) / 2 * innerWidth, (1 - bod3.y) / 2 * innerHeight]; }, set rych(x) { rych = x; } };
+if (dotaz.has('test')) window.__dort = { krok, akce, J, r, get h() { return h; }, get mapa() { return mapa; }, get stav() { return stav; }, set vez(v) { vez = v; }, set kurzor(k) { kurzor = k; }, set cilTriku(c) { cilTriku = c; }, get miri() { return miri; }, pouzijTrik, naObrazovku(x, z) { bod3.set(x, 0, z).project(kam); return [(bod3.x + 1) / 2 * innerWidth, (1 - bod3.y) / 2 * innerHeight]; }, set rych(x) { rych = x; } };
 else requestAnimationFrame(smycka);

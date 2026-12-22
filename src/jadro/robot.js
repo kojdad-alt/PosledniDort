@@ -4,6 +4,8 @@ import { postav, vylepsi, pustVlnu, krok, muzuStavet, kamStoji } from './hra.js'
 import { slozVlnu } from './vlny.js';
 import { HMYZ } from '../data/hmyz.js';
 import { nahoda } from './matika.js';
+import { TRIKY } from '../data/triky.js';
+import { muzuTrik, pouzijTrik } from './triky.js';
 
 const TYPY = Object.keys(VEZE);
 /** Kolik metrů cesty věž z políčka pokryje. */
@@ -20,7 +22,17 @@ function hodnotaMista(h, typ, p, dosah) {
 }
 export function novyRobot(um = 0.8, seminko = 1) { return { um, r: nahoda(seminko * 31 + 7), plan: 0 }; }
 
+/** Triky: najde místo, kde je hmyzu nejvíc, a když se to vyplatí, použije je. Horší hráč na ně občas zapomene. */
+function trikyRobota(b, h) {
+  for (const [id, T] of Object.entries(TRIKY)) {
+    if (!muzuTrik(h, id) || !h.hmyz.length || b.r() > b.um) continue;
+    const zem = T.kam === 'cesta' || id === 'mleko', r = T.polomer ?? 4; let nej = null, nejS = 0;
+    for (const e of h.hmyz) { if (zem && e.T.let) continue; let s = 0; for (const f of h.hmyz) if (!(zem && f.T.let) && Math.hypot(e.x - f.x, e.z - f.z) < r) s += (f.nese ? 2.5 : 1) * (f.T.sef ? 4 : 1); if (s > nejS) { nejS = s; nej = e; } }
+    if (nej && nejS >= (id === 'varecka' ? 2.5 : 5)) pouzijTrik(h, id, nej.x, nej.z);
+  }
+}
 export function tahRobota(b, h) {
+  trikyRobota(b, h);
   for (let pokusu = 0; pokusu < 12; pokusu++) {
     const pristi = slozVlnu(h.vlna + 1, h.mapa.def.vlny), dalsi = slozVlnu(h.vlna + 2, h.mapa.def.vlny), vzduchu = [...pristi, ...dalsi].some(([d]) => HMYZ[d].let), proti = h.veze.filter((v) => v.typ === 'placacka').length, zem = h.veze.filter((v) => v.typ !== 'placacka');
     let typ;

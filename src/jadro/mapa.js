@@ -39,8 +39,8 @@ export function vytvorMapu(def) {
   for (let r = 0; r < H; r++) for (let s = 0; s < W; s++) { const p = stred(s, r); naCeste[r * W + s] = cesty.some((c) => c.body.some((b, i) => i * c.krok > 3 && c.delka - i * c.krok > 3.2 && Math.hypot(b[0] - p.x, b[1] - p.z) < 0.7)) ? 1 : 0; }
   /** Nejbližší bod cesty (střed pruhu a směr), aby past ležela přesně na ní. */
   function naCestu(x, z) {
-    let nej = Infinity, o = { x, z, smer: 0 };
-    for (const c of cesty) for (let i = 1; i < c.body.length; i++) { const [a, b] = c.body[i], d = Math.hypot(a - x, b - z); if (d < nej) { nej = d; o = { x: a, z: b, smer: Math.atan2(a - c.body[i - 1][0], b - c.body[i - 1][1]) }; } }
+    let nej = Infinity, o = { x, z, smer: 0, cesta: 0, d: 0 };
+    cesty.forEach((c, cesta) => { for (let i = 1; i < c.body.length; i++) { const [a, b] = c.body[i], d = Math.hypot(a - x, b - z); if (d < nej) { nej = d; o = { x: a, z: b, smer: Math.atan2(a - c.body[i - 1][0], b - c.body[i - 1][1]), cesta, d: i * c.krok }; } } });
     return o;
   }
   /** Poloha po d jednotkách cesty; vyplní cil {x, z, smer}, ať se nic nealokuje. */

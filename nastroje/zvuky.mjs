@@ -11,7 +11,7 @@ const vys = await s.evaluate(async () => {
   // „bitva“: hustá střelba šesti druhů věží, jak ji hráč slyší dlouhé minuty; hlavně tahle nesmí unavovat
   const bitva = (z, t) => { const i = Math.round(t * 20); ['peprenka', 'zmrzlina', 'mixer', 'horak', 'placacka', 'toustovac'].forEach((x, k) => { if (i % [3, 14, 4, 2, 9, 26][k] === 0) z.vystrel?.(x); }); if (i % 4 === 0) z.zasah?.('peprenka'); if (i % 9 === 0) z.smrt?.('mravenec'); if (i % 26 === 13) z.dopad?.(); };
   const SCENY = {
-    bitva: [5, bitva, true], pepřenka: [0.6, V('peprenka')], zmrzlina: [0.6, V('zmrzlina')], toustovač: [0.6, V('toustovac')], mixér: [0.6, V('mixer')], hořák: [0.6, V('horak')], plácačka: [0.6, V('placacka')], popkorn: [0.6, V('popkorn')], včely: [0.6, V('med')], med: [0.6, (z) => z.lep?.()], lednice: [0.6, (z) => z.lednice?.()],
+    bitva: [5, bitva, true], pepřenka: [0.6, V('peprenka')], zmrzlina: [0.6, V('zmrzlina')], toustovač: [0.6, V('toustovac')], mixér: [0.6, V('mixer')], hořák: [0.6, V('horak')], plácačka: [0.6, V('placacka')], popkorn: [0.6, V('popkorn')], včely: [0.6, V('med')], med: [0.6, (z) => z.lep?.()], lednice: [0.6, (z) => z.lednice?.()], váleček: [2.2, (z) => z.valecek?.()], mléko: [0.9, (z) => z.mleko?.()], vařečka: [0.6, (z) => z.plac?.()],
     smrt: [0.6, (z) => z.smrt?.('mravenec')], dopad: [0.6, (z) => z.dopad?.()], krádež: [0.8, (z) => z.kradez?.()], vráceno: [0.8, (z) => z.vraceno?.()], útěk: [0.8, (z) => z.utek?.()], stavba: [0.6, (z) => z.stavba?.()], vylepšení: [0.8, (z) => z.vylepseni?.()], 'vlna začíná': [0.9, (z) => z.vlna?.()], 'vlna hotová': [1.1, (z) => z.hotovo?.()], šéf: [1.2, (z) => z.sef?.()], výhra: [1.8, (z) => z.vyhra?.()], nejde: [0.5, (z) => z.nejde?.()], klik: [0.4, (z) => z.klik?.()],
   };
   const out = {};
