@@ -4,9 +4,12 @@ import { hvezdy } from './hra.js';
 
 const VERZE = 1, cele = (x) => (Number.isFinite(x) && x > 0 ? Math.floor(x) : 0);
 
+/** Jen klíče s kladným číslem, zbytek je smetí. */
+const jenCisla = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' && !Array.isArray(o) ? o : {}).filter(([, x]) => Number.isFinite(x) && x > 0));
+
 /** Z čehokoli, co leželo v úložišti, udělá použitelný postup. Neznámé recepty zmizí a jejich hvězdy se tím uvolní. */
 export function opravPostup(d) {
-  const z = d && typeof d === 'object' && !Array.isArray(d) ? d : {}, p = { ...z, v: VERZE, hvezdy: cele(z.hvezdy), recepty: [] };
+  const z = d && typeof d === 'object' && !Array.isArray(d) ? d : {}, p = { ...z, v: VERZE, hvezdy: cele(z.hvezdy), recepty: [], pocty: jenCisla(z.pocty), uspechy: jenCisla(z.uspechy) };
   const chce = Array.isArray(z.recepty) ? z.recepty : [];
   for (let zmena = true; zmena;) { zmena = false; for (const id of chce) if (naucSe(p, id)) zmena = true; }
   return p;

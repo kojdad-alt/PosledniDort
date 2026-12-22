@@ -2,6 +2,8 @@
 import { t, cisla } from '../texty.js';
 import { KUCHARKA, RECEPTY } from '../data/kucharka.js';
 import { volneHvezdy, umi, odemceno, jdeNaucit, jdeZapomenout, naucSe, zapomen, zapomenVse } from '../jadro/postup.js';
+import { USPECHY } from '../data/uspechy.js';
+import { zapocti, pokrok, splnenych, noveUspechy } from '../jadro/uspechy.js';
 import { IKONY } from './ikony.js';
 
 const el = (h) => { const d = document.createElement('template'); d.innerHTML = h.trim(); return d.content.firstElementChild; };
@@ -35,16 +37,32 @@ export function vytvorPostup(koren, { postup: p, uloz, ikony, zvuk, atlas, vAtla
         <button class="btn" data-klic="vse" data-delej="vse" ${p.recepty.length ? '' : 'disabled'}>${t('zapomenVse')}</button></footer>`;
     }, (d) => {
       if (d.recept) { vybrany = d.recept; zvuk.klik(); }
-      else if (d.delej === 'nauc' && naucSe(p, vybrany)) { zvuk.vylepseni(); uloz(); } else if (d.delej === 'zapomen' && zapomen(p, vybrany)) { zvuk.prodej(); uloz(); } else if (d.delej === 'vse') { zapomenVse(p); zvuk.prodej(); uloz(); }
+      else if (d.delej === 'nauc' && naucSe(p, vybrany)) { zvuk.vylepseni(); uloz(); zkontroluj(); } else if (d.delej === 'zapomen' && zapomen(p, vybrany)) { zvuk.prodej(); uloz(); } else if (d.delej === 'vse') { zapomenVse(p); zvuk.prodej(); uloz(); }
     });
   }
 
+  // ---------- úspěchy ----------
+  const obrazek = (id) => (ikony[id] ? `<img src="${ikony[id]}" alt="">` : IKONY[id]);
+  const uspechy = () => otevri('uspechy', () => `${hlava(t('uspechy'), `<span class="stavHv">${IKONY.medaile}<b>${splnenych(p)}</b><small>${t('z')} ${USPECHY.length}</small></span>`)}
+    <ul class="seznam" tabindex="0">${USPECHY.map((u) => { const n = pokrok(p, u), ma = !!p.uspechy[u.id]; return `<li class="${ma ? 'mam' : ''}"><span class="ik">${obrazek(u.ikona)}</span><div><b>${t('u_' + u.id)}</b><small>${t('up_' + u.id)}</small>${ma || u.cil === 1 ? '' : `<i style="--v:${n / u.cil}"></i>`}</div><em>${ma ? '✓' : u.cil === 1 ? '' : `${cisla(n)}/${cisla(u.cil)}`}</em></li>`; }).join('')}</ul>`, () => {});
+
+  // Oznámení se řadí do fronty, ať se tři najednou nepřekrývají. Ukáže se i nad závěrečnou kartou.
+  const fronta = []; let bezi = false;
+  function dalsiOznameni() {
+    const u = fronta.shift(); bezi = !!u; if (!u) return;
+    const e = el(`<div class="oznameni smalt" role="status"><span class="ik">${obrazek(u.ikona)}</span><div><small>${t('uspech')}</small><b>${t('u_' + u.id)}</b></div><em>+1 ${HVEZDA}</em></div>`); koren.append(e); zvuk.vyhraMala?.();
+    setTimeout(() => { e.remove(); dalsiOznameni(); }, 3400);
+  }
+  function zkontroluj() { const nove = noveUspechy(p, Date.now()); if (!nove.length) return; uloz(); fronta.push(...nove); if (!bezi) dalsiOznameni(); }
+  /** Projde události jednoho kroku hry a posune počítadla. Ukládá jen po vlně, ne po každém mravenci. */
+  function udalosti(h) { let konecVlny = false; for (const u of h.udalosti) { zapocti(p, h, u); if (u.typ === 'vlnaHotova' || u.typ === 'prohra') konecVlny = true; } zkontroluj(); if (konecVlny) uloz(); }
+
   // ---------- cedulky v menu ----------
-  const CEDULKY = [['kniha', 'kucharka', kucharka, () => (Object.keys(RECEPTY).some((id) => jdeNaucit(p, id)) ? `${volneHvezdy(p)} ${HVEZDA}` : '')], ['brouk', 'atlas', atlas, vAtlasu]];
+  const CEDULKY = [['kniha', 'kucharka', kucharka, () => (Object.keys(RECEPTY).some((id) => jdeNaucit(p, id)) ? `${volneHvezdy(p)} ${HVEZDA}` : '')], ['medaile', 'uspechy', uspechy, () => (splnenych(p) ? `${splnenych(p)}/${USPECHY.length}` : '')], ['brouk', 'atlas', atlas, vAtlasu]];
   function cedulky() {
     const menu = koren.querySelector('.obrazovka.menu'); if (!menu) return; menu.querySelector('.cedulky')?.remove();
     const nav = el(`<nav class="cedulky">${CEDULKY.map(([ik, k, , odznak], i) => `<button class="smalt" data-i="${i}">${IKONY[ik]}<b>${t(k)}</b>${odznak() ? `<em>${odznak()}</em>` : ''}</button>`).join('')}</nav>`);
     nav.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); zvuk.start(); zvuk.klik(); CEDULKY[b.dataset.i][2](); }); menu.append(nav);
   }
-  return { cedulky, kucharka, zavri, /** Řádek „+3 hvězdy do kuchařky“ na závěrečnou kartu. */ zisk: (n) => (n ? `<p class="zisk">+${cisla(n)} ${HVEZDA} ${t('doKucharky')}</p>` : '') };
+  return { cedulky, kucharka, uspechy, udalosti, zavri, /** Řádek „+3 hvězdy do kuchařky“ na závěrečnou kartu. */ zisk: (n) => (n ? `<p class="zisk">+${cisla(n)} ${HVEZDA} ${t('doKucharky')}</p>` : '') };
 }
