@@ -1,0 +1,65 @@
+// Celé rozhraní nad plátnem: stav, lišta věží, panel věže, tlačítko vlny, menu, pauza a konec.
+import { t } from '../texty.js';
+import { VEZE, vlastnosti, cenaVylepseni } from '../data/veze.js';
+import { slozVlnu } from '../jadro/vlny.js';
+import { MIRENI, vykup, hvezdy } from '../jadro/hra.js';
+
+export const CUKR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 1 8 4v10l-8 4-8-4V5z" fill="#fff" stroke="#8ea6c8" stroke-width="1.6" stroke-linejoin="round"/><path d="m2 5 8 4 8-4M10 9v10" fill="none" stroke="#8ea6c8" stroke-width="1.6"/></svg>';
+const DORT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 21 7v12H2z" fill="#f0c27a"/><path d="M2 15h19v2H2z" fill="#d9486e"/><path d="M2 12C5 5 14 3 21 7v3L2 14z" fill="#fff"/><path d="M2 12C5 5 14 3 21 7v12H2z" fill="none" stroke="#1f4e8c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="5" r="2.6" fill="#e02440" stroke="#1f4e8c" stroke-width="1.2"/></svg>';
+const el = (h) => { const d = document.createElement('template'); d.innerHTML = h.trim(); return d.content.firstElementChild; };
+const txt = (e, v) => { v = String(v); if (e.textContent !== v) { e.textContent = v; return true; } return false; };
+export const TYPY = Object.keys(VEZE);
+
+export function vytvorRozhrani(koren, akce, ikony, zvuk) {
+  const h = el(`<div hidden>
+    <div class="stav smalt"><span class="d" title="${t('drobky')}">${DORT}<b></b></span><span class="c" title="${t('cukr')}">${CUKR}<b></b></span></div>
+    <div class="vpravo"><div class="cisloVlny smalt"></div><button class="kulate smalt" data-a="rychlost" title="${t('rychlost')} (F)">1×</button><button class="kulate smalt" data-a="pauza" aria-label="${t('pauza')}">❚❚</button></div>
+    <div class="hlaska" role="status"></div><div class="popis smalt" hidden></div>
+    <div class="lista smalt">${TYPY.map((k, i) => `<button class="vez" data-vez="${k}" aria-pressed="false" aria-label="${t('v_' + k)}"><kbd>${i + 1}</kbd><img src="${ikony[k]}" alt=""><b>${CUKR}${VEZE[k].urovne[0].cena}</b></button>`).join('')}</div>
+    <div class="panel smalt" hidden></div><button class="vlnaBtn smalt" data-a="vlna"><span></span><small></small></button></div>`);
+  koren.append(h);
+  const q = (s) => h.querySelector(s), D = q('.d b'), C = q('.c b'), V = q('.cisloVlny'), R = q('[data-a=rychlost]'), W = q('.vlnaBtn'), WT = q('.vlnaBtn span'), WS = q('.vlnaBtn small'), P = q('.panel'), O = q('.popis'), H = q('.hlaska'), vezB = [...h.querySelectorAll('.vez')];
+  let obr = null, panelKlic = '', vlnaKlic = '', dortByl = -1;
+  h.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; zvuk.start(); if (b.dataset.vez) akce.vyber(b.dataset.vez); else if (b.dataset.a) akce[b.dataset.a]?.(b.dataset.h); b.blur(); });
+  const popis = (k) => { O.hidden = !k; if (k) O.innerHTML = `<strong>${t('v_' + k)}</strong> · ${t('p_' + k)}`; };
+  for (const b of vezB) { b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') popis(b.dataset.vez); }); b.addEventListener('pointerleave', () => popis(akce.vybrana())); }
+  const anim = (e, tr) => { e.parentElement.classList.remove(tr); void e.offsetWidth; e.parentElement.classList.add(tr); };
+
+  function panel(g, v) {
+    if (!v) { if (!P.hidden) { P.hidden = true; panelKlic = ''; } return; }
+    const u = v.uroven, spec = u === 2, cena = u < 2 ? cenaVylepseni(v.typ, u) : 0, volby = VEZE[v.typ].volby, klic = [v.id, u, v.volba, v.mireni, spec ? volby.map((x) => g.cukr >= x.cena) : g.cukr >= cena].join();
+    if (klic !== panelKlic) {
+      panelKlic = klic; const a = v.v, b = u < 2 ? vlastnosti(v.typ, u + 1) : a, sila = (x) => x.dmg * x.rychlost * (x.salva ?? 1), rad = (n, x, y, m) => `<span>${n}</span><i style="--v:${Math.min(1, x / m)};--n:${Math.min(1, y / m)}"></i><em>${+x.toFixed(1)}${y > x + 0.01 ? ` <b>→ ${+y.toFixed(1)}</b>` : ''}</em>`;
+      P.innerHTML = `<h3>${v.volba ? t(v.volba) : t('v_' + v.typ)}<button data-a="zrus" aria-label="✕">✕</button></h3>
+        <div class="hodn">${rad(t('dmg') + ' ' + t('zaSek'), sila(a), sila(b), 180)}${rad(t('dosah'), a.dosah, b.dosah, 12)}<span>${t('zabito')}</span><span></span><em class="zab">${v.zabito}</em></div>
+        ${u < 2 ? `<button class="btn plny" data-a="vylepsi" ${g.cukr < cena ? 'disabled' : ''}><span>${t('vylepsit')}</span><span>${CUKR} ${cena}</span></button>` : spec ? `<small>${t('vyber')}</small>` + volby.map((x) => `<button class="btn plny" data-a="vylepsi" data-h="${x.id}" ${g.cukr < x.cena ? 'disabled' : ''}><div>${t(x.id)}<small>${t('p_' + x.id)}</small></div><span>${CUKR} ${x.cena}</span></button>`).join('') : `<small>${t('p_' + v.volba)}</small>`}
+        <div class="dvojice">${a.druh === 'kolem' ? '<span></span>' : `<button class="btn" data-a="mireni"><div><small>${t('mireni')}</small>${t(v.mireni)}</div></button>`}<button class="btn" data-a="prodej"><div><small>${t('prodat')}</small>+${vykup(v)}</div></button></div>`;
+    } else txt(P.querySelector('.zab'), v.zabito);
+    P.hidden = false;
+  }
+
+  const zavriObr = () => { obr?.remove(); obr = null; };
+  function obrazovka(html, trida = '') {
+    zavriObr(); obr = el(`<section class="obrazovka ${trida}"><div class="karta smalt">${html}</div></section>`); koren.append(obr);
+    obr.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; zvuk.start(); zvuk.klik(); akce[b.dataset.a]?.(b.dataset.h); });
+    obr.querySelector('.start')?.focus({ preventScroll: true });
+  }
+  const start = (a, x) => `<button class="btn start" data-a="${a}">${x}</button>`, druhe = (...d) => `<div class="dvojice">${d.map(([a, x]) => `<button class="btn" data-a="${a}">${x}</button>`).join('')}</div>`;
+
+  return {
+    ukaz(a) { h.hidden = !a; dortByl = -1; vlnaKlic = ''; panel(null, null); }, popis, zavriObr, get otevrena() { return !!obr; }, potvrd: () => obr?.querySelector('.start')?.click(),
+    hlaska(x) { H.textContent = x; H.classList.remove('ukaz'); void H.offsetWidth; H.classList.add('ukaz'); }, nejde() { anim(C, 'zle'); },
+    krok(g, vyb, v, rych) {
+      if (txt(D, `${g.dort}/${g.drobku}`) && dortByl >= 0) anim(D, g.dort < dortByl ? 'zle' : 'bum'); dortByl = g.dort; if (g.ztraceno) D.parentElement.title = t('drobky');
+      txt(C, g.cukr); txt(V, `${t('vlna')} ${g.vlna}${g.vlna <= g.cilVln ? '/' + g.cilVln : ''}`); txt(R, rych + '×');
+      vezB.forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.vez === vyb)); b.classList.toggle('draha', g.cukr < VEZE[b.dataset.vez].urovne[0].cena); });
+      const k = [g.vlna, g.stav, !!g.fronta.length].join(); if (k !== vlnaKlic) { vlnaKlic = k; const ceka = g.stav === 'stavba'; W.disabled = !!g.fronta.length; W.classList.toggle('ceka', ceka); txt(WT, ceka || g.fronta.length ? `${t('pustit')} ${g.vlna + 1}` : t('brzy')); const s = {}; slozVlnu(g.vlna + 1).forEach(([d, n]) => { s[d] = (s[d] ?? 0) + n; }); txt(WS, Object.entries(s).map(([d, n]) => `${n}× ${t('h_' + d)}`).join(', ')); }
+      panel(g, v);
+    },
+    menu(n, rekord) { obrazovka(`<h1>${t('jmeno') === 'jmeno' ? 'Poslední dort' : t('jmeno')}</h1><p>${t('podtitul')}</p><div class="trojice">${['lehka', 'stredni', 'tezka'].map((o) => `<button class="btn" data-a="obtiznost" data-h="${o}" aria-pressed="${o === n.obtiznost}">${t(o)}</button>`).join('')}</div>${start('hrat', t('hrat'))}<p class="male">${rekord ? `${t('rekord')}: ${t('vlna').toLowerCase()} ${rekord.vlna}${rekord.hvezdy ? ' ' + '★'.repeat(rekord.hvezdy) : ''}<br>` : ''}${t('tip1')}</p><p class="male">${t('napoveda')}</p>`, 'menu'); },
+    oznac(x) { obr?.querySelectorAll('[data-a=obtiznost]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.h === x))); },
+    pauza() { obrazovka(`<h2>${t('pauza')}</h2>${start('pauza', t('pokracovat'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}<button class="btn" data-a="zvuk"><span>${t('zvuk')}</span><span>${zvuk.ticho ? '✕' : '✓'}</span></button><p class="male">${t('napoveda')}</p>`); },
+    konec(g, vyhra) { obrazovka(vyhra ? `<h2>${t('vyhra')}</h2><div class="hvezdy">${'★'.repeat(hvezdy(g))}<i>${'★'.repeat(3 - hvezdy(g))}</i></div><p>${t('vyhraP')} <b>${g.drobku - g.ztraceno}/${g.drobku}</b></p>${start('dal', t('dalsiHra'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}` : `<h2>${t('prohra')}</h2><p>${t('prohraP')} <b>${g.vlna}</b>.</p><p class="male">${t('zabito')}: ${g.stat.zabito}</p>${start('znovu', t('znovu'))}${druhe(['menu', t('menu')])}`); },
+    MIRENI,
+  };
+}
