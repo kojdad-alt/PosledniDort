@@ -45,6 +45,7 @@ export function rozbal(h, d) {
   for (const k of Object.keys(h.triky.ceka)) h.triky.ceka[k] = Math.min(TRIKY[k].nabiti, cislo(d.triky?.[k]));
   for (const id of Object.keys(SOUHRY)) if (cele(d.souhry?.[id])) h.souhry[id] = { kolik: cele(d.souhry[id]), kdy: -9 };
   h.dalsiId = Math.max(h.dalsiId, cele(d.dalsiId));
+  for (const [typ, p] of Object.entries(d.stat?.prodane ?? {})) if (Object.hasOwn(VEZE, typ)) (h.stat.prodane ??= {})[typ] = { dmg: cislo(p?.dmg), zabito: cele(p?.zabito), kusu: cele(p?.kusu) };
   Object.assign(h, { cukr: cele(d.cukr) + zpatky, vlna: cele(d.vlna), ztraceno, dort: h.drobku - ztraceno, cas: cislo(d.cas), r: nahoda(cele(d.seminko, 1)), stav: 'stavba' });
   return h;
 }
