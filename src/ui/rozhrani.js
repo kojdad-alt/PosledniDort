@@ -1,9 +1,8 @@
 // Celé rozhraní nad plátnem: stav, lišta věží, panel věže, tlačítko vlny, menu, pauza a konec.
 import { t } from '../texty.js';
 import { VEZE } from '../data/veze.js';
-import { slozVlnu } from '../jadro/vlny.js';
 import { nahledVlny } from './nahled.js';
-import { MIRENI, vykup, hvezdy, cenaVeze, cenaDalsi, vlastnostiVeze } from '../jadro/hra.js';
+import { MIRENI, vykup, hvezdy, cenaVeze, cenaDalsi, vlastnostiVeze, povolena, slozeni } from '../jadro/hra.js';
 import { vyberMapy, hvezdicky } from './mapy.js';
 import { sPosilou } from '../jadro/posily.js';
 import { radky, zive, posileno } from './hodnoty.js';
@@ -51,7 +50,7 @@ export function vytvorRozhrani(koren, akce, ikony, zvuk, foto) {
   const zavriObr = () => { obr?.remove(); obr = null; };
   function obrazovka(html, trida = '') {
     zavriObr(); obr = el(`<section class="obrazovka ${trida}"><div class="karta smalt">${html}</div></section>`); koren.append(obr);
-    obr.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; zvuk.start(); zvuk.klik(); akce[b.dataset.a]?.(b.dataset.h); });
+    obr.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; zvuk.start(); zvuk.klik(); akce[b.dataset.a]?.(b.dataset.h, b); });
     obr.querySelector('.start')?.focus({ preventScroll: true });
   }
   const start = (a, x) => `<button class="btn start" data-a="${a}">${x}</button>`, druhe = (...d) => `<div class="dvojice">${d.map(([a, x]) => `<button class="btn" data-a="${a}">${x}</button>`).join('')}</div>`;
@@ -65,16 +64,16 @@ export function vytvorRozhrani(koren, akce, ikony, zvuk, foto) {
       T.krok(g, miri);
       if (txt(D, `${g.dort}/${g.drobku}`) && dortByl >= 0) anim(D, g.dort < dortByl ? 'zle' : 'bum'); dortByl = g.dort; if (g.ztraceno) D.parentElement.title = t('drobky');
       txt(C, g.cukr); txt(V, `${t('vlna')} ${g.vlna}${g.vlna <= g.cilVln ? '/' + g.cilVln : ''}`); txt(R, rych + '×');
-      vezB.forEach((b, i) => { const cena = cenaVeze(g, b.dataset.vez); b.setAttribute('aria-pressed', String(b.dataset.vez === vyb)); b.classList.toggle('draha', g.cukr < cena); txt(cenyB[i], cena); });
-      const k = [g.vlna, g.stav, !!g.fronta.length].join(); if (k !== vlnaKlic) { vlnaKlic = k; const ceka = g.stav === 'stavba'; W.disabled = !!g.fronta.length; W.classList.toggle('ceka', ceka); txt(WT, ceka || g.fronta.length ? `${t('pustit')} ${g.vlna + 1}` : t('brzy')); const n = nahledVlny(slozVlnu(g.vlna + 1, g.mapa.def.vlny), foto); WS.innerHTML = n.html; W.title = n.text; W.setAttribute('aria-label', `${WT.textContent}: ${n.text}`); }
+      vezB.forEach((b, i) => { const cena = cenaVeze(g, b.dataset.vez); b.setAttribute('aria-pressed', String(b.dataset.vez === vyb)); b.classList.toggle('draha', g.cukr < cena); b.hidden = !povolena(g, b.dataset.vez); txt(cenyB[i], cena); });
+      const k = [g.vlna, g.stav, !!g.fronta.length].join(); if (k !== vlnaKlic) { vlnaKlic = k; const ceka = g.stav === 'stavba'; W.disabled = !!g.fronta.length; W.classList.toggle('ceka', ceka); txt(WT, ceka || g.fronta.length ? `${t('pustit')} ${g.vlna + 1}` : t('brzy')); const n = nahledVlny(slozeni(g, g.vlna + 1), foto); WS.innerHTML = n.html; W.title = n.text; W.setAttribute('aria-label', `${WT.textContent}: ${n.text}`); }
       panel(g, v);
     },
-    menu(n, kampan, rozehrana) { const ok = kampan.odemcena(n.mapa); obrazovka(`<h1>${t('jmeno') === 'jmeno' ? 'Poslední dort' : t('jmeno')}</h1><p class="podtitul">${t('podtitul')}</p>${vyberMapy(n, kampan)}<div class="trojice obtiznosti">${['lehka', 'stredni', 'tezka'].map((o) => `<button class="btn" data-a="obtiznost" data-h="${o}" aria-pressed="${o === n.obtiznost}">${t(o)}${hvezdicky(kampan.rekord(n.mapa, o)?.hvezdy)}</button>`).join('')}</div>${rozehrana ? `<div class="dvojice navazat"><button class="btn start" data-a="pokracuj"><div>${t('pokracovat')}<small>${t('mapa_' + rozehrana.mapa)}, ${t('vlna').toLowerCase()} ${rozehrana.vlna} · ${t(rozehrana.obtiznost)}</small></div></button><button class="btn" data-a="hrat"${ok ? '' : ' disabled'}>${ok ? t('novaHra') : t('zamcena')}</button></div>` : ok ? start('hrat', t('hrat')) : `<button class="btn start" disabled>${t('zamcena')}</button>`}<p class="male">${t('tip1')}</p><p class="male">${t('napoveda')}</p>`, 'menu'); obr.querySelector('.mapa[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); },
-    pauza() { obrazovka(`<h2>${t('pauza')}</h2>${start('pauza', t('pokracovat'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}<button class="btn" data-a="zvuk"><span>${t('zvuk')}</span><span>${zvuk.ticho ? '✕' : '✓'}</span></button>${atlasBtn()}<p class="male">${t('uklada')}</p><p class="male">${t('napoveda')}</p>`); },
+    menu(n, kampan, rozehrana) { const ok = kampan.odemcena(n.mapa); obrazovka(`<h1>${t('jmeno') === 'jmeno' ? 'Poslední dort' : t('jmeno')}</h1><p class="podtitul">${t('podtitul')}</p>${vyberMapy(n, kampan)}<div class="trojice obtiznosti">${['lehka', 'stredni', 'tezka'].map((o) => `<button class="btn" data-a="obtiznost" data-h="${o}" aria-pressed="${o === n.obtiznost}">${t(o)}${hvezdicky(kampan.rekord(n.mapa, o)?.hvezdy)}</button>`).join('')}</div>${rozehrana ? `<div class="dvojice navazat"><button class="btn start" data-a="pokracuj"><div>${t('pokracovat')}<small>${t(rozehrana.vyzva ? 'vyzva' : 'mapa_' + rozehrana.mapa)}, ${t('vlna').toLowerCase()} ${rozehrana.vlna}${rozehrana.vyzva ? '' : ' · ' + t(rozehrana.obtiznost)}</small></div></button><button class="btn" data-a="hrat"${ok ? '' : ' disabled'}>${ok ? t('novaHra') : t('zamcena')}</button></div>` : ok ? start('hrat', t('hrat')) : `<button class="btn start" disabled>${t('zamcena')}</button>`}<p class="male">${t('tip1')}</p><p class="male">${t('napoveda')}</p>`, 'menu'); obr.querySelector('.mapa[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); },
+    pauza(navic = '') { obrazovka(`<h2>${t('pauza')}</h2>${navic}${start('pauza', t('pokracovat'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}<button class="btn" data-a="zvuk"><span>${t('zvuk')}</span><span>${zvuk.ticho ? '✕' : '✓'}</span></button>${atlasBtn()}<p class="male">${t('uklada')}</p><p class="male">${t('napoveda')}</p>`); },
     /** dalsi = id další odemčené mapy, nova = id mapy odemčené právě teď */
     konec(g, vyhra, { dalsi = null, nova = null, zisk = '' } = {}) {
       const mapa = dalsi ? `${t('dalsiMapa')}: ${t('mapa_' + dalsi)}` : '', odemklo = nova ? `<p class="nova">${t('novaMapa')}: <b>${t('mapa_' + nova)}</b></p>` : '', s = souhrnHtml(g, ikony);
-      obrazovka(`<div class="zaver">${vyhra ? `<h2>${t('vyhra')}</h2><div class="hvezdy">${'★'.repeat(hvezdy(g))}<i>${'★'.repeat(3 - hvezdy(g))}</i></div><p>${t('vyhraP')} <b>${g.drobku - g.ztraceno}/${g.drobku}</b></p>${odemklo}${zisk}${dalsi ? start('dalsiMapa', mapa) + `<button class="btn stred" data-a="dal">${t('dalsiHra')}</button>` : start('dal', t('dalsiHra'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}` : `<h2>${t('prohra')}</h2><p>${t('prohraP')} <b>${g.vlna}</b>.</p>${odemklo}${zisk}${start('znovu', t('znovu'))}${dalsi ? druhe(['dalsiMapa', mapa], ['menu', t('menu')]) : druhe(['menu', t('menu')])}`}</div>${s}`, s ? 'siroka' : '');
+      obrazovka(`<div class="zaver">${vyhra ? `<h2>${t('vyhra')}</h2><div class="hvezdy">${'★'.repeat(hvezdy(g))}<i>${'★'.repeat(3 - hvezdy(g))}</i></div><p>${t('vyhraP').replace('{n}', g.cilVln)} <b>${g.drobku - g.ztraceno}/${g.drobku}</b></p>${odemklo}${zisk}${g.vyzva ? start('sdilej', t('sdilet')) : dalsi ? start('dalsiMapa', mapa) + `<button class="btn stred" data-a="dal">${t('dalsiHra')}</button>` : start('dal', t('dalsiHra'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}` : `<h2>${t('prohra')}</h2><p>${t('prohraP')} <b>${g.vlna}</b>.</p>${odemklo}${zisk}${start('znovu', t('znovu'))}${dalsi ? druhe(['dalsiMapa', mapa], ['menu', t('menu')]) : druhe(...(g.vyzva ? [['sdilej', t('sdilet')]] : []), ['menu', t('menu')])}`}</div>${s}`, s ? 'siroka' : '');
     },
     MIRENI,
   };

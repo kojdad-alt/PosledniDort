@@ -4,12 +4,14 @@ import { KUCHARKA, RECEPTY } from '../data/kucharka.js';
 import { volneHvezdy, umi, odemceno, jdeNaucit, jdeZapomenout, naucSe, zapomen, zapomenVse } from '../jadro/postup.js';
 import { USPECHY } from '../data/uspechy.js';
 import { zapocti, pokrok, splnenych, noveUspechy } from '../jadro/uspechy.js';
+import { vyzvaDne, denZ, zapisVyzvu } from '../jadro/vyzva.js';
+import { vyzvaHtml, okolnostiHtml, textVyzvy, sdilej, datum } from './vyzva.js';
 import { IKONY } from './ikony.js';
 
 const el = (h) => { const d = document.createElement('template'); d.innerHTML = h.trim(); return d.content.firstElementChild; };
 export const HVEZDA = `<span class="hvz">${IKONY.hvezda}</span>`;
 
-export function vytvorPostup(koren, { postup: p, uloz, ikony, zvuk, atlas, vAtlasu }) {
+export function vytvorPostup(koren, { postup: p, uloz, ikony, zvuk, atlas, vAtlasu, hrajVyzvu }) {
   let okno = null, vybrany = null, odkud = null;
   const OBRAZKY = { mlynek: 'peprenka', tristka: 'zmrzlina' }, ikona = (id) => (OBRAZKY[id] ? `<img src="${ikony[OBRAZKY[id]]}" alt="">` : IKONY[id]);
 
@@ -18,7 +20,7 @@ export function vytvorPostup(koren, { postup: p, uloz, ikony, zvuk, atlas, vAtla
   function otevri(trida, kresli, klik) {
     okno?.remove(); odkud = document.activeElement; okno = el(`<section class="obrazovka deska ${trida}"><div class="karta smalt"></div></section>`); const karta = okno.firstElementChild;
     const prekresli = () => { const kde = document.activeElement?.dataset?.klic; karta.innerHTML = kresli(); if (kde) karta.querySelector(`[data-klic="${kde}"]`)?.focus({ preventScroll: true }); };
-    okno.addEventListener('click', (e) => { if (e.target === okno) return zavri(); const b = e.target.closest('button'); if (!b) return; zvuk.start(); if (b.dataset.klic === 'zavri') { zvuk.klik(); return zavri(); } klik(b.dataset); prekresli(); });
+    okno.addEventListener('click', (e) => { if (e.target === okno) return zavri(); const b = e.target.closest('button'); if (!b) return; zvuk.start(); if (b.dataset.klic === 'zavri') { zvuk.klik(); return zavri(); } if (klik(b.dataset, b) !== false) prekresli(); });
     prekresli(); koren.append(okno); karta.querySelector('button:not([data-klic=zavri])')?.focus({ preventScroll: true });
   }
   addEventListener('keydown', (e) => { if (okno && e.key === 'Escape') { e.stopImmediatePropagation(); zavri(); } }, true);
@@ -57,12 +59,24 @@ export function vytvorPostup(koren, { postup: p, uloz, ikony, zvuk, atlas, vAtla
   /** Projde události jednoho kroku hry a posune počítadla. Ukládá jen po vlně, ne po každém mravenci. */
   function udalosti(h) { let konecVlny = false; for (const u of h.udalosti) { zapocti(p, h, u); if (u.typ === 'vlnaHotova' || u.typ === 'prohra') konecVlny = true; } zkontroluj(); if (konecVlny) uloz(); }
 
+  // ---------- denní výzva ----------
+  const dnes = () => denZ(new Date());
+  function vyzva() {
+    const v = vyzvaDne(dnes());
+    otevri('vyzvaDeska', () => `${hlava(t('vyzva'), `<span class="stavHv">${IKONY.kalendar}<b>${datum(v.den)}</b></span>`)}${vyzvaHtml(p, v, ikony)}`, (d, b) => { if (d.delej === 'hrat') { odkud = null; zavri(); hrajVyzvu(v.den); } else if (d.delej === 'sdilej') posli(v.den, b); return false; });
+  }
+  async function posli(den, tlacitko) {
+    const co = await sdilej(textVyzvy(p, vyzvaDne(den), location.href.split(/[?#]/)[0])); if (!co || !tlacitko?.isConnected) return;
+    const puvodni = tlacitko.dataset.text ??= tlacitko.textContent; tlacitko.textContent = t(co); zvuk.vraceno(); setTimeout(() => { tlacitko.textContent = puvodni; }, 1800);
+  }
+
   // ---------- cedulky v menu ----------
-  const CEDULKY = [['kniha', 'kucharka', kucharka, () => (Object.keys(RECEPTY).some((id) => jdeNaucit(p, id)) ? `${volneHvezdy(p)} ${HVEZDA}` : '')], ['medaile', 'uspechy', uspechy, () => (splnenych(p) ? `${splnenych(p)}/${USPECHY.length}` : '')], ['brouk', 'atlas', atlas, vAtlasu]];
+  const CEDULKY = [['kalendar', 'vyzva', vyzva, () => (p.vyzvy[dnes()]?.hvezdy ? '✓' : t('dnesni'))],
+    ['kniha', 'kucharka', kucharka, () => (Object.keys(RECEPTY).some((id) => jdeNaucit(p, id)) ? `${volneHvezdy(p)} ${HVEZDA}` : '')], ['medaile', 'uspechy', uspechy, () => (splnenych(p) ? `${splnenych(p)}/${USPECHY.length}` : '')], ['brouk', 'atlas', atlas, vAtlasu]];
   function cedulky() {
     const menu = koren.querySelector('.obrazovka.menu'); if (!menu) return; menu.querySelector('.cedulky')?.remove();
     const nav = el(`<nav class="cedulky">${CEDULKY.map(([ik, k, , odznak], i) => `<button class="smalt" data-i="${i}">${IKONY[ik]}<b>${t(k)}</b>${odznak() ? `<em>${odznak()}</em>` : ''}</button>`).join('')}</nav>`);
     nav.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); zvuk.start(); zvuk.klik(); CEDULKY[b.dataset.i][2](); }); menu.append(nav);
   }
-  return { cedulky, kucharka, uspechy, udalosti, zavri, /** Řádek „+3 hvězdy do kuchařky“ na závěrečnou kartu. */ zisk: (n) => (n ? `<p class="zisk">+${cisla(n)} ${HVEZDA} ${t('doKucharky')}</p>` : '') };
+  return { cedulky, kucharka, uspechy, vyzva, udalosti, zavri, sdilejVyzvu: posli, okolnosti: (den) => (den ? okolnostiHtml(vyzvaDne(den)) : ''), zapisVyzvu(h) { zapisVyzvu(p, h); uloz(); }, /** Řádek „+3 hvězdy do kuchařky“ na závěrečnou kartu. */ zisk: (n) => (n ? `<p class="zisk">+${cisla(n)} ${HVEZDA} ${t('doKucharky')}</p>` : '') };
 }

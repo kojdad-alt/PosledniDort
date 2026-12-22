@@ -6,6 +6,7 @@ import { TRIKY } from '../data/triky.js';
 import { RECEPTY } from '../data/kucharka.js';
 import { MIRENI, OBTIZNOST, postav, vylepsi } from './hra.js';
 import { nahoda } from './matika.js';
+import { jeDen } from './vyzva.js';
 
 export const VERZE = 1;
 const cislo = (x, jinak = 0) => (Number.isFinite(x) && x >= 0 ? x : jinak);
@@ -13,7 +14,7 @@ const cele = (x, jinak = 0) => Math.floor(cislo(x, jinak));
 
 export function zabal(h) {
   return {
-    v: VERZE, mapa: h.mapa.id, obtiznost: h.obtiznost, vlna: h.vlna, cukr: h.cukr, ztraceno: h.ztraceno, cas: h.cas, seminko: h.r.stav(), dalsiId: h.dalsiId, stat: { ...h.stat }, recepty: [...h.recepty], vyhrano: h.vyhrano, vyplaceno: h.vyplaceno,
+    v: VERZE, mapa: h.mapa.id, vyzva: h.vyzva, obtiznost: h.obtiznost, vlna: h.vlna, cukr: h.cukr, ztraceno: h.ztraceno, cas: h.cas, seminko: h.r.stav(), dalsiId: h.dalsiId, stat: { ...h.stat }, recepty: [...h.recepty], vyhrano: h.vyhrano, vyplaceno: h.vyplaceno,
     triky: { ...h.triky.ceka }, souhry: Object.fromEntries(Object.entries(h.souhry).map(([id, s]) => [id, s.kolik])),
     veze: h.veze.map((v) => ({ typ: v.typ, s: v.s, r: v.r, uroven: v.uroven, volba: v.volba, mireni: v.mireni, stalo: v.stalo, dmg: Math.round(v.dmg), zabito: v.zabito, pomoc: v.pomoc, nabito: v.nabito, zasoba: v.zasoba, vceli: v.vceli, mimo: v.mimo, sit: v.sit })),
   };
@@ -22,8 +23,8 @@ export function zabal(h) {
 /** Dá se tahle uložená hra otevřít? Vrátí, co ukázat v menu, nebo null. */
 export function nahled(d, mapy) {
   if (!d || typeof d !== 'object' || d.v !== VERZE || !Array.isArray(d.veze)) return null;
-  if (!(cele(d.vlna) >= 1) || !Object.hasOwn(OBTIZNOST, d.obtiznost) || !mapy.some((m) => m.id === d.mapa)) return null;
-  return { mapa: d.mapa, obtiznost: d.obtiznost, vlna: cele(d.vlna), recepty: Array.isArray(d.recepty) ? d.recepty.filter((id) => Object.hasOwn(RECEPTY, id)) : [] };
+  if (!(cele(d.vlna) >= 1) || !Object.hasOwn(OBTIZNOST, d.obtiznost) || !(d.vyzva ? jeDen(d.vyzva) : mapy.some((m) => m.id === d.mapa))) return null;
+  return { vyzva: d.vyzva || null, mapa: d.mapa, obtiznost: d.obtiznost, vlna: cele(d.vlna), recepty: Array.isArray(d.recepty) ? d.recepty.filter((id) => Object.hasOwn(RECEPTY, id)) : [] };
 }
 
 /** Naplní čerstvou hru (stejná mapa, obtížnost i recepty) uloženými daty. Vrátí hru, nebo null, když už v ní nezbyl žádný dort. */
