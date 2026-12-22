@@ -5,6 +5,7 @@
 - `src/jadro/` jsou pravidla bez DOM a three.js. Běží v Node, krok je vždy 1/60 s, náhoda jen přes `nahoda(seminko)`. Stejné tahy = stejný průběh.
 - `src/data/` jsou věže, hmyz a mapy. Nový obsah má být nový záznam, ne nová větev v kódu.
 - `src/kresleni/` jen čte stav a kreslí. Pravidla dávají vědět přes `h.udalosti` (výstřel, zásah, krádež…), na ně navazují efekty a zvuky v `main.js`.
+- Vzhled mapy je záznam v `src/data/prostreni.js` (ubrus, stůl, cesta, světlo). Překážky jsou v `kresleni/prekazky.js`, vzory ubrusů v `kresleni/ubrusy.js` a okolí stolu v `kresleni/prostredi/`, slité do co nejmíň sítí.
 - `src/ui/` je HTML nad plátnem ve stylu smaltovaného nádobí: bílý smalt, modrý lem.
 - `POLE` = 2 jednotky na políčko. Cesta hmyzu je křivka, `e.d` je ušlá vzdálenost, `e.zpet` znamená, že utíká s drobkem.
 
