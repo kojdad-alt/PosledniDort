@@ -6,6 +6,13 @@ const VZORY = {
     for (let s = 0; s < W; s++) for (let r = 0; r < H; r++) { const u = s % 2, v = r % 2; if (u || v) { x.fillStyle = u && v ? P.c : P.b; x.globalAlpha = u && v ? 0.55 : 0.42; x.fillRect(s * k, r * k, k, k); } }
     x.globalAlpha = 1;
   },
+  // vlněná deka: široké světlé pruhy křížem, tenké tmavé a žluté nitě
+  deka(x, P, W, H, k) {
+    x.fillStyle = P.a; x.fillRect(0, 0, W * k, H * k);
+    const pruh = (i, sirka, posun, barva, a) => { x.globalAlpha = a; x.fillStyle = barva; x.fillRect((i + posun) * k, 0, sirka * k, H * k); x.fillRect(0, (i + posun) * k, W * k, sirka * k); };
+    for (let i = -1; i < W; i += 4) { pruh(i, 1.6, 0.2, P.b, 0.34); pruh(i, 0.16, 2.92, P.c, 0.6); pruh(i, 0.09, 0.96, P.d, 0.75); }
+    x.globalAlpha = 1;
+  },
 };
 /** Jemná osnova látky, na malém náhledu by jen šuměla. */
 function osnova(x, w, h) {

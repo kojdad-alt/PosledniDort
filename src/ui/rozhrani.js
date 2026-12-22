@@ -3,6 +3,7 @@ import { t } from '../texty.js';
 import { VEZE, vlastnosti, cenaVylepseni } from '../data/veze.js';
 import { slozVlnu } from '../jadro/vlny.js';
 import { MIRENI, vykup, hvezdy } from '../jadro/hra.js';
+import { vyberMapy, hvezdicky } from './mapy.js';
 
 export const CUKR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 1 8 4v10l-8 4-8-4V5z" fill="#fff" stroke="#8ea6c8" stroke-width="1.6" stroke-linejoin="round"/><path d="m2 5 8 4 8-4M10 9v10" fill="none" stroke="#8ea6c8" stroke-width="1.6"/></svg>';
 const DORT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 21 7v12H2z" fill="#f0c27a"/><path d="M2 15h19v2H2z" fill="#d9486e"/><path d="M2 12C5 5 14 3 21 7v3L2 14z" fill="#fff"/><path d="M2 12C5 5 14 3 21 7v12H2z" fill="none" stroke="#1f4e8c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="5" r="2.6" fill="#e02440" stroke="#1f4e8c" stroke-width="1.2"/></svg>';
@@ -53,13 +54,16 @@ export function vytvorRozhrani(koren, akce, ikony, zvuk) {
       if (txt(D, `${g.dort}/${g.drobku}`) && dortByl >= 0) anim(D, g.dort < dortByl ? 'zle' : 'bum'); dortByl = g.dort; if (g.ztraceno) D.parentElement.title = t('drobky');
       txt(C, g.cukr); txt(V, `${t('vlna')} ${g.vlna}${g.vlna <= g.cilVln ? '/' + g.cilVln : ''}`); txt(R, rych + '×');
       vezB.forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.vez === vyb)); b.classList.toggle('draha', g.cukr < VEZE[b.dataset.vez].urovne[0].cena); });
-      const k = [g.vlna, g.stav, !!g.fronta.length].join(); if (k !== vlnaKlic) { vlnaKlic = k; const ceka = g.stav === 'stavba'; W.disabled = !!g.fronta.length; W.classList.toggle('ceka', ceka); txt(WT, ceka || g.fronta.length ? `${t('pustit')} ${g.vlna + 1}` : t('brzy')); const s = {}; slozVlnu(g.vlna + 1).forEach(([d, n]) => { s[d] = (s[d] ?? 0) + n; }); txt(WS, Object.entries(s).map(([d, n]) => `${n}× ${t('h_' + d)}`).join(', ')); }
+      const k = [g.vlna, g.stav, !!g.fronta.length].join(); if (k !== vlnaKlic) { vlnaKlic = k; const ceka = g.stav === 'stavba'; W.disabled = !!g.fronta.length; W.classList.toggle('ceka', ceka); txt(WT, ceka || g.fronta.length ? `${t('pustit')} ${g.vlna + 1}` : t('brzy')); const s = {}; slozVlnu(g.vlna + 1, g.mapa.def.vlny).forEach(([d, n]) => { s[d] = (s[d] ?? 0) + n; }); txt(WS, Object.entries(s).map(([d, n]) => `${n}× ${t('h_' + d)}`).join(', ')); }
       panel(g, v);
     },
-    menu(n, rekord) { obrazovka(`<h1>${t('jmeno') === 'jmeno' ? 'Poslední dort' : t('jmeno')}</h1><p>${t('podtitul')}</p><div class="trojice">${['lehka', 'stredni', 'tezka'].map((o) => `<button class="btn" data-a="obtiznost" data-h="${o}" aria-pressed="${o === n.obtiznost}">${t(o)}</button>`).join('')}</div>${start('hrat', t('hrat'))}<p class="male">${rekord ? `${t('rekord')}: ${t('vlna').toLowerCase()} ${rekord.vlna}${rekord.hvezdy ? ' ' + '★'.repeat(rekord.hvezdy) : ''}<br>` : ''}${t('tip1')}</p><p class="male">${t('napoveda')}</p>`, 'menu'); },
-    oznac(x) { obr?.querySelectorAll('[data-a=obtiznost]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.h === x))); },
+    menu(n, kampan) { const ok = kampan.odemcena(n.mapa); obrazovka(`<h1>${t('jmeno') === 'jmeno' ? 'Poslední dort' : t('jmeno')}</h1><p class="podtitul">${t('podtitul')}</p>${vyberMapy(n, kampan)}<div class="trojice obtiznosti">${['lehka', 'stredni', 'tezka'].map((o) => `<button class="btn" data-a="obtiznost" data-h="${o}" aria-pressed="${o === n.obtiznost}">${t(o)}${hvezdicky(kampan.rekord(n.mapa, o)?.hvezdy)}</button>`).join('')}</div>${ok ? start('hrat', t('hrat')) : `<button class="btn start" disabled>${t('zamcena')}</button>`}<p class="male">${t('tip1')}</p><p class="male">${t('napoveda')}</p>`, 'menu'); obr.querySelector('.mapa[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); },
     pauza() { obrazovka(`<h2>${t('pauza')}</h2>${start('pauza', t('pokracovat'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}<button class="btn" data-a="zvuk"><span>${t('zvuk')}</span><span>${zvuk.ticho ? '✕' : '✓'}</span></button><p class="male">${t('napoveda')}</p>`); },
-    konec(g, vyhra) { obrazovka(vyhra ? `<h2>${t('vyhra')}</h2><div class="hvezdy">${'★'.repeat(hvezdy(g))}<i>${'★'.repeat(3 - hvezdy(g))}</i></div><p>${t('vyhraP')} <b>${g.drobku - g.ztraceno}/${g.drobku}</b></p>${start('dal', t('dalsiHra'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}` : `<h2>${t('prohra')}</h2><p>${t('prohraP')} <b>${g.vlna}</b>.</p><p class="male">${t('zabito')}: ${g.stat.zabito}</p>${start('znovu', t('znovu'))}${druhe(['menu', t('menu')])}`); },
+    /** dalsi = id další odemčené mapy, nova = id mapy odemčené právě teď */
+    konec(g, vyhra, { dalsi = null, nova = null } = {}) {
+      const mapa = dalsi ? `${t('dalsiMapa')}: ${t('mapa_' + dalsi)}` : '', odemklo = nova ? `<p class="nova">${t('novaMapa')}: <b>${t('mapa_' + nova)}</b></p>` : '';
+      obrazovka(vyhra ? `<h2>${t('vyhra')}</h2><div class="hvezdy">${'★'.repeat(hvezdy(g))}<i>${'★'.repeat(3 - hvezdy(g))}</i></div><p>${t('vyhraP')} <b>${g.drobku - g.ztraceno}/${g.drobku}</b></p>${odemklo}${dalsi ? start('dalsiMapa', mapa) + `<button class="btn stred" data-a="dal">${t('dalsiHra')}</button>` : start('dal', t('dalsiHra'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}` : `<h2>${t('prohra')}</h2><p>${t('prohraP')} <b>${g.vlna}</b>.</p><p class="male">${t('zabito')}: ${g.stat.zabito}</p>${odemklo}${start('znovu', t('znovu'))}${dalsi ? druhe(['dalsiMapa', mapa], ['menu', t('menu')]) : druhe(['menu', t('menu')])}`);
+    },
     MIRENI,
   };
 }

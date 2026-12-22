@@ -25,6 +25,7 @@ const MODRA = 0x1f4e8c;
 
 /** Kudy hmyz přilézá. Druh vybírá `vchod` v prostření. */
 const VCHODY = {
+  mraveniste: () => sit([[soustruh([[0, 0.75], [0.5, 0.95], [0.75, 0.9], [1.25, 0.45], [2, 0], [0, 0]], 12), 0x8a5a34], [val(0.55, 0.5, 0.1, 12), 0x24150c, 0, 0.93, 0], ...[0, 1, 2, 3, 4, 5, 6].map((i) => [kou(0.2 + (i % 3) * 0.06, 0), i % 2 ? 0xa06f44 : 0x6f4526, Math.sin(i * 0.9 + 0.4) * 1.75, 0.16, Math.cos(i * 0.9 + 0.4) * 1.75])]),
   dira: (P) => sit([[val(1.15, 1.15, 0.05, 18), 0x2b1a10], [new T.TorusGeometry(1.15, 0.16, 7, 22), P.stul?.[1] ?? 0x9c6334, 0, 0.05, 0, Math.PI / 2]]),
 };
 /** Drobky rozsypané po cestě. */
@@ -64,5 +65,5 @@ export function postavStul(scena, mapa) {
   k.add(slunce, new T.HemisphereLight(S.nebe, S.zem, S.rozptyl)); scena.background = new T.Color(P.okoli); scena.add(k);
   // okolí stolu je samostatný modul, vrací případnou animaci
   const okoli = PROSTREDI[P.prostredi]?.(k, { sir, hl, P, mapa });
-  return { koren: k, dort: d, krok(cas, h) { okoli?.krok?.(cas, h); }, zahod() { scena.remove(k); k.traverse((o) => { o.geometry?.dispose?.(); o.material?.map?.dispose?.(); o.material?.dispose?.(); }); slunce.dispose(); } };
+  return { koren: k, dort: d, mrizka: P.mrizka ?? 0x3fb56b, krok(cas, h) { okoli?.krok?.(cas, h); }, zahod() { scena.remove(k); k.traverse((o) => { o.geometry?.dispose?.(); o.material?.map?.dispose?.(); o.material?.dispose?.(); }); slunce.dispose(); } };
 }
