@@ -17,12 +17,13 @@
 - Hra se musí dát hrát myší, klávesnicí i dotykem a vejít se na mobil na šířku (844×390).
 - Zvuky a hudba musí být měkké a v pozadí, hráče dřív štvaly: žádné vlny `square` a `sawtooth` nahlas, žádný sykot nad 2 kHz, tóny pod 1 kHz, střelba tiše a s brzdou proti opakování. `node nastroje/zvuky.mjs`: „ostrost“ do 10 %, „bitva“ pod −34 dB(A), nic hlasitější než −22.
 - Uložená data mají předponu `dort.` a stará se nesmí rozbít.
+- Věž, která není obyčejná střílna, má pravidla ve vlastním souboru (`jadro/past.js`, `posily.js`), souhry dvojic jsou v `jadro/souhry.js` a triky hráče v `jadro/triky.js`.
 - Drobky se nikdy neztrácejí ani nemnoží: `dort + ztraceno + nesené = drobku` (hlídá test).
 - Do 260 kreslicích volání a 200 tisíc trojúhelníků ve velké vlně.
 
 ## Než pošleš PR
 
 1. `npm test` projde, nové pravidlo má test.
-2. Změna věží, hmyzu nebo vln: `node nastroje/obtiznost.mjs`. Na lehkou má robot vyhrát skoro vždycky, na střední tak napůl, na těžkou výjimečně.
+2. Změna věží, hmyzu nebo vln: `node nastroje/obtiznost.mjs`. Na lehkou má robot vyhrát skoro vždycky, na střední tak napůl, na těžkou výjimečně. `node nastroje/hodnota.mjs` ukáže, kolik ran každá věž a specialita přidá na 100 cukru; nic nemá čnít ani propadat.
 3. `node nastroje/snimky.mjs snimky` skončí s „konzole bez chyb“ a snímky si prohlédni.
 4. Jeden PR = jedna věc, kterou hráč pozná, nebo jedna oprava.

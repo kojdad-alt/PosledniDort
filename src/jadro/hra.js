@@ -10,7 +10,7 @@ import { stavSouhry, priZasahu, horeniSouhra, retezSouhra } from './souhry.js';
 
 export const DT = 1 / 60;
 export const MIRENI = ['prvni', 'posledni', 'silny', 'blizky'];
-export const OBTIZNOST = { lehka: { hp: 0.78, cukr: 1.15 }, stredni: { hp: 1, cukr: 1 }, tezka: { hp: 1.28, cukr: 0.92 } };
+export const OBTIZNOST = { lehka: { hp: 0.9, cukr: 1.15 }, stredni: { hp: 1.48, cukr: 1 }, tezka: { hp: 1.75, cukr: 0.92 } };
 
 export function novaHra(mapa, { obtiznost = 'stredni', seminko = 1 } = {}) {
   const O = OBTIZNOST[obtiznost];
