@@ -14,6 +14,7 @@
 - Všechno vlastní, nic z existujících her. Svět je kuchyň: věže jsou nádobí a spotřebiče, nepřátelé hmyz.
 - Texty pro hráče patří do `src/texty/cs.js` i `en.js`. Komentáře a názvy v kódu česky.
 - Hra se musí dát hrát myší, klávesnicí i dotykem a vejít se na mobil na šířku (844×390).
+- Zvuky a hudba musí být měkké a v pozadí, hráče dřív štvaly: žádné vlny `square` a `sawtooth` nahlas, žádný sykot nad 2 kHz, tóny pod 1 kHz, střelba tiše a s brzdou proti opakování. `node nastroje/zvuky.mjs`: „ostrost“ do 10 %, „bitva“ pod −34 dB(A), nic hlasitější než −22.
 - Uložená data mají předponu `dort.` a stará se nesmí rozbít.
 - Drobky se nikdy neztrácejí ani nemnoží: `dort + ztraceno + nesené = drobku` (hlídá test).
 - Do 260 kreslicích volání a 200 tisíc trojúhelníků ve velké vlně.
