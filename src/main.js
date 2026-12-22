@@ -10,6 +10,7 @@ import { VEZE, cenaVylepseni } from './data/veze.js';
 import { postavStul } from './kresleni/stul.js';
 import { postavVez } from './kresleni/veze3d.js';
 import { STRELY_NOVE, vytvorZnacky } from './kresleni/veze3dNove.js';
+import { kresliSouhru } from './kresleni/souhry3d.js';
 import { vytvorHmyz } from './kresleni/hmyz3d.js';
 import { vytvorEfekty } from './kresleni/castice.js';
 import { muzuTrik, kamTrik, pouzijTrik } from './jadro/triky.js';
@@ -87,7 +88,7 @@ const akce = {
   pauza() { if (stav === 'hra') { stav = 'pauza'; R.pauza(); } else if (stav === 'pauza') { stav = 'hra'; R.zavriObr(); } }, zvuk() { zvuk.prepni(); R.pauza(); },
   rychlost() { rych = rych % 3 + 1; }, vybrana: () => vyber,
   vyber(typ) { if (stav !== 'hra') return; if (vyber === typ) typ = null; if (typ && h.cukr < VEZE[typ].urovne[0].cena) { R.nejde(); zvuk.nejde(); typ = null; } else zvuk.klik(); vyber = typ; vez = null; miri = null; R.popis(typ); ukazDucha(typ); kurzor = null; },
-  miri: () => miri,
+  miri: () => miri, objevene: () => nacti('souhry', []),
   trik(id) { // druhé klepnutí na stejné tlačítko míření zruší
     if (stav !== 'hra') return; if (miri === id) return akce.zrus();
     if (!muzuTrik(h, id)) { R.nejdeTrik(id); zvuk.nejde(); return; }
@@ -154,6 +155,7 @@ function udalosti() {
     case 'prodano': { const s = modely.get(u.vez.id); if (s) { scena.remove(s.koren); s.zahod(); modely.delete(u.vez.id); } efekty.dym(u.vez.x, 0.5, u.vez.z, 0xffffff, 9, 4); cislo('+' + u.cena, u.vez.x, 1, u.vez.z, '#ffe08a'); zvuk.prodej(); break; }
     case 'vystrel': zvuk.vystrel(u.vez.typ); break;
     case 'zasah': if (u.vez === 'zmrzlina') { efekty.kusy(u.x, u.let ? VZDUCH : 0.4, u.z, [0xffb3d1, 0xffffff], 5, 4); efekty.kruh(u.x, u.z, 1.7, 0xbfe6ff); } else if (u.vez === 'placacka') { efekty.jiskry(u.x, VZDUCH + 0.4, u.z, 0xffffff, 7, 7); } else if (u.vez === 'popkorn') efekty.kusy(u.x, u.let ? VZDUCH : 0.4, u.z, [0xfffbef, 0xfff0c2, 0xf2b84b], 3, 4); else if (u.vez === 'med') efekty.jiskry(u.x, u.let ? VZDUCH : 0.5, u.z, 0xffc21f, 4, 4); else efekty.kusy(u.x, u.let ? VZDUCH : 0.4, u.z, [0x2b2320], 2, 3); zvuk.zasah(); break;
+    case 'souhra': kresliSouhru(efekty, u, u.let ? VZDUCH : 0.5); zvuk.souhra(); { const zna = nacti('souhry', []); if (stav === 'hra' && !zna.includes(u.id)) { uloz('souhry', [...zna, u.id]); R.objev(u.id); zvuk.objev(); } } break;
     case 'lep': efekty.kusy(u.x, 0.15, u.z, [0xffac1c, 0xffd06a], 5, 3); efekty.kruh(u.x, u.z, 1, 0xffc53d); zvuk.lep(); break;
     case 'trik': zvuk[u.id](); if (u.id === 'mleko') { efekty.kusy(u.x, 0.4, u.z, [0xffffff, 0xe3eefb], 22, 9); efekty.kruh(u.x, u.z, 3.4, 0xffffff); } break;
     case 'drc': efekty.kusy(u.x, 0.4, u.z, [0xfff3dc, 0xd79a5b], 5, 6); efekty.kruh(u.x, u.z, 1.3, 0xfff3dc); zvuk.dopad(); treseni = Math.max(treseni, 0.35); break;
@@ -197,5 +199,5 @@ function krok(dt) {
 let minule = performance.now(), mereno = 0, snimku = 0;
 function smycka(ted) { requestAnimationFrame(smycka); const dt = Math.min(0.1, (ted - minule) / 1000); minule = ted; mereno += dt; snimku++; if (mereno > 2.5) { if (snimku / mereno < 40 && hustota > 0.75) { hustota = Math.max(0.75, hustota * 0.8); rozmer(); } mereno = 0; snimku = 0; } krok(dt); }
 akce.menu();
-if (dotaz.has('test')) window.__dort = { krok, akce, J, r, get h() { return h; }, get mapa() { return mapa; }, get stav() { return stav; }, set vez(v) { vez = v; }, set kurzor(k) { kurzor = k; }, set cilTriku(c) { cilTriku = c; }, get miri() { return miri; }, pouzijTrik, naObrazovku(x, z) { bod3.set(x, 0, z).project(kam); return [(bod3.x + 1) / 2 * innerWidth, (1 - bod3.y) / 2 * innerHeight]; }, set rych(x) { rych = x; } };
+if (dotaz.has('test')) window.__dort = { krok, akce, J, r, R, get h() { return h; }, get mapa() { return mapa; }, get stav() { return stav; }, set vez(v) { vez = v; }, set kurzor(k) { kurzor = k; }, set cilTriku(c) { cilTriku = c; }, get miri() { return miri; }, pouzijTrik, naObrazovku(x, z) { bod3.set(x, 0, z).project(kam); return [(bod3.x + 1) / 2 * innerWidth, (1 - bod3.y) / 2 * innerHeight]; }, set rych(x) { rych = x; } };
 else requestAnimationFrame(smycka);

@@ -7,6 +7,7 @@ import { vyberMapy, hvezdicky } from './mapy.js';
 import { sPosilou } from '../jadro/posily.js';
 import { radky, zive, posileno } from './hodnoty.js';
 import { vytvorTlacitkaTriku } from './triky.js';
+import { radaSouher, popisSouhry, vytvorCedulku } from './souhry.js';
 
 export const CUKR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 1 8 4v10l-8 4-8-4V5z" fill="#fff" stroke="#8ea6c8" stroke-width="1.6" stroke-linejoin="round"/><path d="m2 5 8 4 8-4M10 9v10" fill="none" stroke="#8ea6c8" stroke-width="1.6"/></svg>';
 const DORT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 21 7v12H2z" fill="#f0c27a"/><path d="M2 15h19v2H2z" fill="#d9486e"/><path d="M2 12C5 5 14 3 21 7v3L2 14z" fill="#fff"/><path d="M2 12C5 5 14 3 21 7v12H2z" fill="none" stroke="#1f4e8c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="5" r="2.6" fill="#e02440" stroke="#1f4e8c" stroke-width="1.2"/></svg>';
@@ -24,18 +25,20 @@ export function vytvorRozhrani(koren, akce, ikony, zvuk) {
   koren.append(h);
   const q = (s) => h.querySelector(s), D = q('.d b'), C = q('.c b'), V = q('.cisloVlny'), R = q('[data-a=rychlost]'), W = q('.vlnaBtn'), WT = q('.vlnaBtn span'), WS = q('.vlnaBtn small'), P = q('.panel'), O = q('.popis'), H = q('.hlaska'), vezB = [...h.querySelectorAll('.vez')];
   let obr = null, panelKlic = '', vlnaKlic = '', dortByl = -1;
-  h.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; zvuk.start(); if (b.dataset.vez) akce.vyber(b.dataset.vez); else if (b.dataset.a) akce[b.dataset.a]?.(b.dataset.h); b.blur(); });
-  const popis = (k) => { O.hidden = !k; if (k) O.innerHTML = VEZE[k] ? `<strong>${t('v_' + k)}</strong> · ${t('p_' + k)}` : `<strong>${t('s_' + k)}</strong> · ${t('ps_' + k)}`; }, T = vytvorTlacitkaTriku(h, akce, ikony, zvuk, popis);
+  h.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; zvuk.start(); if (b.dataset.souhra) { popisS(b); zvuk.klik(); } else if (b.dataset.vez) akce.vyber(b.dataset.vez); else if (b.dataset.a) akce[b.dataset.a]?.(b.dataset.h); b.blur(); });
+  const popis = (k) => { O.hidden = !k; if (k) O.innerHTML = VEZE[k] ? `<strong>${t('v_' + k)}</strong> · ${t('p_' + k)}` : `<strong>${t('s_' + k)}</strong> · ${t('ps_' + k)}`; }, T = vytvorTlacitkaTriku(h, akce, ikony, zvuk, popis), cedulka = vytvorCedulku(h, ikony), zna = new Set(akce.objevene());
+  const popisS = (b) => { O.hidden = false; O.innerHTML = popisSouhry(b.dataset.souhra, b.dataset.typ, zna); };
+  P.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-souhra]'); if (e.pointerType === 'mouse') b ? popisS(b) : popis(akce.vybrana() ?? akce.miri()); }); P.addEventListener('pointerleave', () => popis(akce.vybrana() ?? akce.miri()));
   for (const b of vezB) { b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') popis(b.dataset.vez); }); b.addEventListener('pointerleave', () => popis(akce.vybrana())); }
   const anim = (e, tr) => { e.parentElement.classList.remove(tr); void e.offsetWidth; e.parentElement.classList.add(tr); };
 
   function panel(g, v) {
     if (!v) { if (!P.hidden) { P.hidden = true; panelKlic = ''; } return; }
-    const u = v.uroven, spec = u === 2, cena = u < 2 ? cenaVylepseni(v.typ, u) : 0, volby = VEZE[v.typ].volby, klic = [v.id, u, v.volba, v.mireni, posileno(v), spec ? volby.map((x) => g.cukr >= x.cena) : g.cukr >= cena].join();
+    const u = v.uroven, spec = u === 2, cena = u < 2 ? cenaVylepseni(v.typ, u) : 0, volby = VEZE[v.typ].volby, klic = [v.id, u, v.volba, v.mireni, posileno(v), zna.size, spec ? volby.map((x) => g.cukr >= x.cena) : g.cukr >= cena].join();
     if (klic !== panelKlic) {
       panelKlic = klic; const a = v.v, b = u < 2 ? sPosilou(vlastnosti(v.typ, u + 1), v.posila) : a, p = posileno(v), rad = ([n, x, y, m, j]) => `<span>${n}</span><i style="--v:${Math.min(1, x / m)};--n:${Math.min(1, y / m)}"></i><em>${+x.toFixed(1)}${y > x + 0.01 ? ` <b>→ ${+y.toFixed(1)}</b>` : ''}${j}</em>`;
       P.innerHTML = `<h3>${v.volba ? t(v.volba) : t('v_' + v.typ)}<button data-a="zrus" aria-label="✕">✕</button></h3>
-        <div class="hodn">${radky(a, b).map(rad).join('')}${zive(g, v).map(([n]) => `<span>${n}</span><span></span><em class="zive"></em>`).join('')}</div>${p ? `<small class="odLedu">❄ ${t('posileno')}: ${p}</small>` : ''}
+        <div class="hodn">${radky(a, b).map(rad).join('')}${zive(g, v).map(([n]) => `<span>${n}</span><span></span><em class="zive"></em>`).join('')}</div>${p ? `<small class="odLedu">❄ ${t('posileno')}: ${p}</small>` : ''}${radaSouher(v.typ, zna, ikony)}
         ${u < 2 ? `<button class="btn plny" data-a="vylepsi" ${g.cukr < cena ? 'disabled' : ''}><span>${t('vylepsit')}</span><span>${CUKR} ${cena}</span></button>` : spec ? `<small>${t('vyber')}</small>` + volby.map((x) => `<button class="btn plny" data-a="vylepsi" data-h="${x.id}" ${g.cukr < x.cena ? 'disabled' : ''}><div>${t(x.id)}<small>${t('p_' + x.id)}</small></div><span>${CUKR} ${x.cena}</span></button>`).join('') : `<small>${t('p_' + v.volba)}</small>`}
         <div class="dvojice">${['kolem', 'past', 'podpora'].includes(a.druh) ? '<span></span>' : `<button class="btn" data-a="mireni"><div><small>${t('mireni')}</small>${t(v.mireni)}</div></button>`}<button class="btn" data-a="prodej"><div><small>${t('prodat')}</small>+${vykup(v)}</div></button></div>`;
     }
@@ -53,7 +56,7 @@ export function vytvorRozhrani(koren, akce, ikony, zvuk) {
 
   return {
     ukaz(a) { h.hidden = !a; dortByl = -1; vlnaKlic = ''; panel(null, null); }, popis, zavriObr, get otevrena() { return !!obr; }, potvrd: () => obr?.querySelector('.start')?.click(),
-    hlaska(x) { H.textContent = x; H.classList.remove('ukaz'); void H.offsetWidth; H.classList.add('ukaz'); }, nejde() { anim(C, 'zle'); }, nejdeTrik: T.nejde,
+    hlaska(x) { H.textContent = x; H.classList.remove('ukaz'); void H.offsetWidth; H.classList.add('ukaz'); }, nejde() { anim(C, 'zle'); }, nejdeTrik: T.nejde, objev(id) { zna.add(id); cedulka.ukaz(id); },
     krok(g, vyb, v, rych, miri) {
       T.krok(g, miri);
       if (txt(D, `${g.dort}/${g.drobku}`) && dortByl >= 0) anim(D, g.dort < dortByl ? 'zle' : 'bum'); dortByl = g.dort; if (g.ztraceno) D.parentElement.title = t('drobky');

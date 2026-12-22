@@ -7,6 +7,7 @@ Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posled
 - Zloděj s drobkem utíká stejnou cestou zpátky. Když ho dostaneš, drobek se vrátí na dort.
 - Každá věž má tři úrovně a pak výběr ze dvou specialit.
 - Tři kuchyňské triky, které použiješ sám: váleček po cestě, rozlité mléko a plácnutí vařečkou.
+- Souhry k objevování: med s ohněm zkaramelizuje, zmrzlý hmyz se pod toustem roztříští… Kdo s kým hraje, napoví panel věže.
 - 25 vln s bossy, potom nekonečná řada. Tři obtížnosti, na každé mapě se sbírají hvězdy.
 - Další mapa se odemkne výhrou nebo po 15 přežitých vlnách na té předchozí.
 
