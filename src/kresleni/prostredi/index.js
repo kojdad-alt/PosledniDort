@@ -2,5 +2,6 @@
 import { kuchyn } from './kuchyn.js';
 import { louka } from './louka.js';
 import { oslava } from './oslava.js';
+import { vanoce } from './vanoce.js';
 
-export const PROSTREDI = { kuchyn, louka, oslava };
+export const PROSTREDI = { kuchyn, louka, oslava, vanoce };

@@ -12,6 +12,18 @@ const VZORY = {
     for (let s = 0; s < W; s++) for (let r = 0; r < H; r++) { kolo(s + 0.5, r + 0.5, 0.23, P.b, 0.5); const n = (s * 7 + r * 13) % 11; if (n < 5) kolo(s + 1, r + 1, 0.13, P.barvy[(s * 3 + r) % P.barvy.length], 0.8); }
     x.globalAlpha = 1;
   },
+  // vánoční ubrus: vločky na každém druhém políčku, mezi nimi zlaté hvězdičky a jemné káro
+  vlocky(x, P, W, H, k) {
+    x.fillStyle = P.a; x.fillRect(0, 0, W * k, H * k); x.fillStyle = P.d; x.globalAlpha = 0.5;
+    for (let s = 0; s < W; s++) for (let r = 0; r < H; r++) if ((s + r) % 2) x.fillRect(s * k, r * k, k, k);
+    x.lineCap = 'round';
+    for (let s = 0; s < W; s++) for (let r = 0; r < H; r++) {
+      const q = [(s + 0.5) * k, (r + 0.5) * k];
+      if ((s + r) % 2 === 0 && (s + r * 3) % 4 === 0) { x.globalAlpha = 0.5; x.strokeStyle = P.b; x.lineWidth = k * 0.055; x.beginPath(); for (let i = 0; i < 6; i++) { const a = i * 1.0472, c = Math.cos(a), n = Math.sin(a); x.moveTo(...q); x.lineTo(q[0] + c * k * 0.36, q[1] + n * k * 0.36); for (const u of [-0.5, 0.5]) { x.moveTo(q[0] + c * k * 0.2, q[1] + n * k * 0.2); x.lineTo(q[0] + Math.cos(a + u) * k * 0.32, q[1] + Math.sin(a + u) * k * 0.32); } } x.stroke(); }
+      else if ((s + r) % 2 === 0) { x.globalAlpha = 0.75; x.fillStyle = P.c; x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * 0.6283 - 1.571, d = k * (i % 2 ? 0.055 : 0.14); x.lineTo(q[0] + Math.cos(a) * d, q[1] + Math.sin(a) * d); } x.fill(); }
+    }
+    x.globalAlpha = 1;
+  },
   // vlněná deka: široké světlé pruhy křížem, tenké tmavé a žluté nitě
   deka(x, P, W, H, k) {
     x.fillStyle = P.a; x.fillRect(0, 0, W * k, H * k);
