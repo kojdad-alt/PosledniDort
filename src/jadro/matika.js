@@ -7,14 +7,16 @@ export const hladce = (a, b, v) => { const t = omez((v - a) / (b - a), 0, 1); re
 export const uhel = (a) => { a = (a + Math.PI) % TAU; if (a <= 0) a += TAU; return a - Math.PI; };
 /** Vyhlazení nezávislé na FPS: podíl, o který se má hodnota za dt přiblížit k cíli. */
 export const tlum = (rychlost, dt) => 1 - Math.exp(-rychlost * dt);
-/** Opakovatelná náhoda (mulberry32), stejné semínko = stejná krajina i stejný závod. */
+/** Opakovatelná náhoda (mulberry32), stejné semínko = stejný průběh. `r.stav()` vrátí semínko, od kterého jde přesně navázat. */
 export function nahoda(seminko) {
   let a = seminko >>> 0;
-  return () => {
+  const r = () => {
     a = (a + 0x6d2b79f5) >>> 0;
     let t = a;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  r.stav = () => a;
+  return r;
 }

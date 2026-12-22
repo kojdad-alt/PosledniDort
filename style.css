@@ -66,6 +66,7 @@ button:focus-visible { outline: 4px solid var(--zlata); outline-offset: 2px; }
 .karta { padding: 24px 28px 26px; width: min(470px, 100%); display: grid; gap: 16px; } .karta h1 { font-size: clamp(42px, 8.6vmin, 74px); line-height: .92; font-weight: 800; letter-spacing: -.03em; color: var(--lem); } .karta h2 { font-size: clamp(32px, 6vmin, 48px); font-weight: 800; line-height: 1; color: var(--lem); } .karta p { font-size: 16.5px; line-height: 1.42; } .karta .male { font-size: 14.5px; color: var(--slabe); }
 .trojice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .trojice .btn { justify-content: center; } .btn[aria-pressed="true"] { background: var(--lem); color: #fff !important; }
 .start { background: var(--cervena); border-color: #8e1426; color: #fff !important; font-size: 24px !important; justify-content: center; padding: 13px; box-shadow: 0 4px 0 #8e1426; }
+.navazat { grid-template-columns: 3fr 2fr; } .navazat .btn { font-size: 18px !important; } .navazat .start { font-size: 21px !important; padding: 6px 12px; text-align: center; } .navazat .start small { color: #ffd9dd; }
 .hvezdy { font-size: 46px; line-height: 1; letter-spacing: 6px; color: var(--zlata); -webkit-text-stroke: 2px #b97b00; } .hvezdy i { font-style: normal; color: #dfe5ee; -webkit-text-stroke-color: #aab6c9; }
 
 /* atlas hmyzu */
