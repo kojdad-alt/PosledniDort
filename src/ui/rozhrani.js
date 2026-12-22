@@ -2,6 +2,7 @@
 import { t } from '../texty.js';
 import { VEZE, vlastnosti, cenaVylepseni } from '../data/veze.js';
 import { slozVlnu } from '../jadro/vlny.js';
+import { nahledVlny } from './nahled.js';
 import { MIRENI, vykup, hvezdy } from '../jadro/hra.js';
 import { vyberMapy, hvezdicky } from './mapy.js';
 import { sPosilou } from '../jadro/posily.js';
@@ -15,7 +16,7 @@ const el = (h) => { const d = document.createElement('template'); d.innerHTML = 
 const txt = (e, v) => { v = String(v); if (e.textContent !== v) { e.textContent = v; return true; } return false; };
 export const TYPY = Object.keys(VEZE);
 
-export function vytvorRozhrani(koren, akce, ikony, zvuk) {
+export function vytvorRozhrani(koren, akce, ikony, zvuk, foto) {
   const h = el(`<div hidden>
     <div class="stav smalt"><span class="d" title="${t('drobky')}">${DORT}<b></b></span><span class="c" title="${t('cukr')}">${CUKR}<b></b></span></div>
     <div class="vpravo"><div class="cisloVlny smalt"></div><button class="kulate smalt" data-a="rychlost" title="${t('rychlost')} (F)">1×</button><button class="kulate smalt" data-a="pauza" aria-label="${t('pauza')}">❚❚</button></div>
@@ -62,7 +63,7 @@ export function vytvorRozhrani(koren, akce, ikony, zvuk) {
       if (txt(D, `${g.dort}/${g.drobku}`) && dortByl >= 0) anim(D, g.dort < dortByl ? 'zle' : 'bum'); dortByl = g.dort; if (g.ztraceno) D.parentElement.title = t('drobky');
       txt(C, g.cukr); txt(V, `${t('vlna')} ${g.vlna}${g.vlna <= g.cilVln ? '/' + g.cilVln : ''}`); txt(R, rych + '×');
       vezB.forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.vez === vyb)); b.classList.toggle('draha', g.cukr < VEZE[b.dataset.vez].urovne[0].cena); });
-      const k = [g.vlna, g.stav, !!g.fronta.length].join(); if (k !== vlnaKlic) { vlnaKlic = k; const ceka = g.stav === 'stavba'; W.disabled = !!g.fronta.length; W.classList.toggle('ceka', ceka); txt(WT, ceka || g.fronta.length ? `${t('pustit')} ${g.vlna + 1}` : t('brzy')); const s = {}; slozVlnu(g.vlna + 1, g.mapa.def.vlny).forEach(([d, n]) => { s[d] = (s[d] ?? 0) + n; }); txt(WS, Object.entries(s).map(([d, n]) => `${n}× ${t('h_' + d)}`).join(', ')); }
+      const k = [g.vlna, g.stav, !!g.fronta.length].join(); if (k !== vlnaKlic) { vlnaKlic = k; const ceka = g.stav === 'stavba'; W.disabled = !!g.fronta.length; W.classList.toggle('ceka', ceka); txt(WT, ceka || g.fronta.length ? `${t('pustit')} ${g.vlna + 1}` : t('brzy')); const n = nahledVlny(slozVlnu(g.vlna + 1, g.mapa.def.vlny), foto); WS.innerHTML = n.html; W.title = n.text; W.setAttribute('aria-label', `${WT.textContent}: ${n.text}`); }
       panel(g, v);
     },
     menu(n, kampan) { const ok = kampan.odemcena(n.mapa); obrazovka(`<h1>${t('jmeno') === 'jmeno' ? 'Poslední dort' : t('jmeno')}</h1><p class="podtitul">${t('podtitul')}</p>${vyberMapy(n, kampan)}<div class="trojice obtiznosti">${['lehka', 'stredni', 'tezka'].map((o) => `<button class="btn" data-a="obtiznost" data-h="${o}" aria-pressed="${o === n.obtiznost}">${t(o)}${hvezdicky(kampan.rekord(n.mapa, o)?.hvezdy)}</button>`).join('')}</div>${ok ? start('hrat', t('hrat')) : `<button class="btn start" disabled>${t('zamcena')}</button>`}<p class="male">${t('tip1')}</p><p class="male">${t('napoveda')}</p>`, 'menu'); obr.querySelector('.mapa[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); },

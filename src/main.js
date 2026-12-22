@@ -105,7 +105,7 @@ const akce = {
   vylepsi(volba) { if (!vez) return; if (vez.uroven === 2 && !volba) return; if (J.vylepsi(h, vez, volba ?? null)) return; R.nejde(); zvuk.nejde(); },
   prodej() { if (vez) { J.prodej(h, vez); vez = null; } }, mireni() { if (vez) { vez.mireni = J.MIRENI[(J.MIRENI.indexOf(vez.mireni) + 1) % 4]; zvuk.klik(); } }, zrus() { vyber = null; vez = null; miri = null; R.popis(null); ukazDucha(null); },
 };
-const R = vytvorRozhrani(ui, akce, vyfotVeze(), zvuk), sefbar = vytvorSefbar(ui, portrety, (x) => R.hlaska(x));
+const R = vytvorRozhrani(ui, akce, vyfotVeze(), zvuk, portrety.foto), sefbar = vytvorSefbar(ui, portrety, (x) => R.hlaska(x));
 function ukazMenu() { R.menu({ ...nast, mapa: prohlizena }, { rekord, odemcena }); }
 
 function klepni(x, y, dotyk) {
