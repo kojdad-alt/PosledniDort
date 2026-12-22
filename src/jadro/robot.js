@@ -14,7 +14,7 @@ function pokryti(mapa, x, z, dosah, vzduch) {
   return n;
 }
 /** Jak dobré je políčko: střelci chtějí vidět kus cesty, lednička sousedy, med místo, na které míří co nejvíc věží. */
-function hodnotaMista(h, typ, p, dosah) {
+export function hodnotaMista(h, typ, p, dosah) {
   const V = VEZE[typ], deli = (v) => Math.hypot(v.x - p.x, v.z - p.z);
   if (V.druh === 'podpora') return h.veze.reduce((a, v) => a + (v.v.druh !== 'podpora' && v.v.druh !== 'past' && deli(v) <= dosah && !v.posila ? v.stalo : 0), 0);
   if (V.druh === 'past') return h.veze.reduce((a, v) => a + (v.typ === 'med' ? (deli(v) < 4 ? -500 : 0) : v.v.na !== 'vzduch' && deli(v) <= v.v.dosah ? v.stalo : 0), 0);

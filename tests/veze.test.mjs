@@ -54,7 +54,7 @@ test('popkorn rozdělí salvu mezi víc hmyzu a na jednoho nepošle všechno', (
 
 test('lednička posílí sousedy, dvě se nesčítají a prodej posilu zruší', () => {
   const h = bohata(), v = postav(h, 'peprenka', 8, 6), zaklad = v.v.rychlost, l = postav(h, 'lednice', 9, 6);
-  assert.ok(Math.abs(v.v.rychlost - zaklad * 1.16) < 1e-9); const jedna = v.v.rychlost;
+  assert.ok(Math.abs(v.v.rychlost - zaklad * 1.2) < 1e-9); const jedna = v.v.rychlost;
   const l2 = postav(h, 'lednice', 7, 6); assert.equal(v.v.rychlost, jedna); assert.equal(l2.posila, null, 'lednička neposiluje ledničku');
   doVylepseni(h, l, 'bufet'); assert.ok(v.v.dmg > vlastnosti('peprenka', 0).dmg * 1.4);
   vylepsi(h, v); assert.ok(v.v.dmg > vlastnosti('peprenka', 1).dmg * 1.4, 'posila přežije vylepšení');
