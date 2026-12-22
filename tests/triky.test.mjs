@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { vytvorMapu } from '../src/jadro/mapa.js';
-import { novaHra, pustVlnu, krok } from '../src/jadro/hra.js';
+import { novaHra, pustVlnu, krok, vypust } from '../src/jadro/hra.js';
 import { pouzijTrik, muzuTrik, kamTrik } from '../src/jadro/triky.js';
 import { TRIKY } from '../src/data/triky.js';
 import { MAPY } from '../src/data/mapy.js';
@@ -36,4 +36,9 @@ test('mléko zpomalí jen to, co leze', () => {
 test('vařečka zasáhne až po nápřahu, i ve vzduchu, a omráčí', () => {
   const h = hra(4, 5), m = h.hmyz.find((e) => e.T.let), hp = m.hp; assert.ok(pouzijTrik(h, 'varecka', m.x, m.z)); krok(h); assert.equal(m.hp, hp);
   dal(h, 0.4); assert.ok(m.hp < hp);
+});
+
+test('trik pomůže přerušit nápřah šéfa, ale na místě ho nezmrazí ani neodhodí', () => {
+  const h = novaHra(mapa); h.vlna = 20; h.stav = 'vlna'; const e = vypust(h, 'kralovna', 0, 20, 20); for (let i = 0; i < 60 * 15 && !(e.napriah > 0); i++) krok(h); const d = e.d; h.udalosti.length = 0;
+  assert.ok(e.napriah > 0 && pouzijTrik(h, 'valecek', e.x, e.z)); dal(h, 1); assert.equal(h.udalosti.filter((u) => u.typ === 'preruseno').length, 1); assert.equal(e.d, d, 'váleček šéfa neodhodí');
 });
