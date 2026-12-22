@@ -25,7 +25,8 @@ for (const def of MAPY) test(`mapa ${def.id}: cesta je plynulá, vede po stole a
 test('data věží a hmyzu dávají smysl', () => {
   for (const [id, V] of Object.entries(VEZE)) {
     assert.equal(V.urovne.length, 3, id); assert.equal(V.volby.length, 2, id);
-    for (let i = 1; i < 3; i++) assert.ok(vlastnosti(id, i).dmg * vlastnosti(id, i).rychlost > vlastnosti(id, i - 1).dmg * vlastnosti(id, i - 1).rychlost, `${id} úroveň ${i} není silnější`);
+    const sila = (i, w = vlastnosti(id, i)) => (w.druh === 'podpora' ? 1 + (w.posila.rychlost ?? 0) + (w.posila.dmg ?? 0) : w.dmg * w.rychlost * (w.salva ?? 1));
+    for (let i = 1; i < 3; i++) assert.ok(sila(i) > sila(i - 1), `${id} úroveň ${i} není silnější`);
   }
   for (let v = 1; v <= 60; v++) for (const [d, n, roz] of slozVlnu(v)) { assert.ok(HMYZ[d], d); assert.ok(n > 0 && roz > 0); }
 });

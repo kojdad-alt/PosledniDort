@@ -7,7 +7,7 @@ export const MAPY = [
     id: 'snidane', sloupcu: 22, radku: 13, cukr: 260, drobku: 20,
     cesty: [[[-1, 3], [6, 3], [6, 9], [11, 9], [11, 2], [16, 2], [16, 8], [19, 8]]],
     prekazky: [[2, 6, 1.6, 'talir'], [14, 11, 1.2, 'hrnek'], [8, 0, 0.8, 'slanka'], [20, 2, 1, 'jablko'], [0, 11, 1, 'cukrenka']],
-    ukazka: [['peprenka', 5, 5, 2], ['zmrzlina', 8, 7, 1], ['toustovac', 13, 5, 2], ['mixer', 10, 7, 1], ['horak', 14, 3, 1], ['placacka', 17, 4, 1], ['peprenka', 18, 6, 1]],
+    ukazka: [['peprenka', 5, 5, 2], ['zmrzlina', 8, 7, 1], ['toustovac', 13, 5, 2], ['mixer', 10, 7, 1], ['horak', 14, 3, 1], ['placacka', 17, 4, 1], ['peprenka', 18, 6, 1], ['popkorn', 13, 4, 1], ['med', 6, 6, 1], ['lednice', 14, 5, 1]],
   },
   { // dva vchody naproti sobě, společný je až konec u dortu
     id: 'piknik', sloupcu: 22, radku: 13, cukr: 320, drobku: 20, odolnost: 0.8,
@@ -17,7 +17,7 @@ export const MAPY = [
     },
     cesty: [[[-1, 1], [4, 1], [4, 9], [8, 9], [8, 4], [11, 4], [11, 9]], [[22, 10], [18, 10], [18, 1], [14, 1], [14, 4], [11, 4], [11, 9]]],
     prekazky: [[1, 6, 1.7, 'kosik'], [20, 5, 1.4, 'meloun'], [9, 1, 0.8, 'termoska'], [6, 6, 1, 'jablko'], [15, 11, 1.3, 'chlebicky'], [21, 0, 0.8, 'limonada'], [6, 11, 0.8, 'limonada']],
-    ukazka: [['peprenka', 13, 7, 2], ['mixer', 9, 6, 1], ['toustovac', 16, 5, 2], ['zmrzlina', 13, 4, 1], ['horak', 16, 3, 1], ['placacka', 12, 3, 1], ['peprenka', 16, 8, 1]],
+    ukazka: [['peprenka', 13, 7, 2], ['mixer', 9, 6, 1], ['toustovac', 16, 5, 2], ['zmrzlina', 12, 6, 1], ['horak', 16, 3, 1], ['placacka', 12, 3, 1], ['peprenka', 16, 8, 1], ['popkorn', 13, 8, 1], ['med', 18, 6, 1]],
   },
   { // cesta se kříží: kdo drží křižovatku, trefí hmyz dvakrát
     id: 'narozeniny', sloupcu: 22, radku: 13, cukr: 270, drobku: 20, odolnost: 1.23,
@@ -27,7 +27,7 @@ export const MAPY = [
       12: [['housenka', 12, 1, 0], ['moucha', 10, 0.8, 5]], 17: [['blecha', 40, 0.22, 0], ['housenka', 12, 1.1, 4]], 21: [['beruska', 22, 0.6, 0], ['blecha', 30, 0.3, 5]],
     },
     prekazky: [[1, 5, 1.7, 'darek'], [14, 1, 1.1, 'cepicka'], [13, 10, 1.3, 'muffin'], [20, 1, 1.4, 'darek'], [20, 11, 1.1, 'cepicka'], [0, 11, 0.8, 'limonada'], [6, 4, 1, 'muffin']],
-    ukazka: [['mixer', 10, 5, 2], ['peprenka', 12, 4, 2], ['toustovac', 12, 8, 2], ['zmrzlina', 14, 8, 1], ['horak', 14, 4, 1], ['placacka', 16, 8, 1], ['peprenka', 16, 4, 1]],
+    ukazka: [['mixer', 10, 5, 2], ['peprenka', 12, 4, 2], ['toustovac', 12, 8, 2], ['zmrzlina', 14, 8, 1], ['horak', 14, 4, 1], ['placacka', 16, 8, 1], ['peprenka', 16, 4, 1], ['popkorn', 11, 8, 1], ['med', 14, 6, 1]],
   },
   { // dlouhá spirála ke středu, létající hmyz si ji ale zkrátí a letí rovnou k dortu
     id: 'vanoce', sloupcu: 22, radku: 13, cukr: 250, drobku: 20, odolnost: 1.32,
@@ -37,7 +37,7 @@ export const MAPY = [
       13: [['snek', 12, 1.4, 0], ['beruska', 8, 1.2, 5]], 15: [['srsen', 2, 6, 0], ['snek', 8, 1.6, 2]], 19: [['srsen', 2, 4, 0], ['beruska', 18, 0.8, 3]], 22: [['moucha', 34, 0.35, 0], ['snek', 14, 1.1, 2]],
     },
     prekazky: [[18.5, 5.5, 1.3, 'venec'], [0.2, 7, 1.5, 'chaloupka'], [10, 2.5, 0.7, 'svicka'], [5, 5.5, 0.7, 'svicka'], [14, 8.5, 0.7, 'svicka'], [18.5, 12, 1.2, 'cukrovi'], [3, 12, 0.8, 'ozdoba'], [11.5, 5.5, 0.9, 'mandarinky'], [21, 12, 0.7, 'ozdoba']],
-    ukazka: [['toustovac', 13, 5, 2], ['peprenka', 15, 5, 2], ['mixer', 18, 3, 1], ['zmrzlina', 15, 9, 1], ['horak', 13, 3, 1], ['placacka', 10, 5, 1], ['peprenka', 12, 8, 1]],
+    ukazka: [['toustovac', 13, 5, 2], ['peprenka', 15, 5, 2], ['mixer', 18, 3, 1], ['zmrzlina', 15, 9, 1], ['horak', 13, 3, 1], ['placacka', 10, 5, 1], ['peprenka', 12, 8, 1], ['popkorn', 18, 8, 1], ['med', 14, 4, 1]],
   },
   { // krátká cesta, zato skoro celá linka volná: rozhoduje, jak věže poskládáš vedle sebe
     id: 'pulnoc', sloupcu: 22, radku: 13, cukr: 380, drobku: 20, odolnost: 0.85,
@@ -47,6 +47,6 @@ export const MAPY = [
       12: [['srsen', 2, 5, 0], ['mravenec', 16, 0.5, 3]], 14: [['blecha', 34, 0.26, 0]], 16: [['rohac', 2, 6, 0], ['snek', 10, 1.4, 3]], 20: [['rohac', 3, 6, 0], ['srsen', 2, 6, 5], ['blecha', 20, 0.4, 8]],
     },
     prekazky: [[8.5, 11, 1.3, 'prkenko'], [16, 1, 1.2, 'budik'], [1, 1, 0.8, 'mleko'], [20.5, 11.5, 0.9, 'mleko']],
-    ukazka: [['peprenka', 10, 6, 2], ['toustovac', 14, 6, 2], ['mixer', 13, 3, 2], ['zmrzlina', 10, 3, 1], ['horak', 13, 9, 1], ['placacka', 15, 9, 1], ['peprenka', 14, 4, 2]],
+    ukazka: [['peprenka', 10, 6, 2], ['toustovac', 14, 6, 2], ['mixer', 13, 3, 2], ['zmrzlina', 10, 3, 1], ['horak', 13, 9, 1], ['placacka', 15, 9, 1], ['peprenka', 14, 4, 2], ['popkorn', 14, 3, 1], ['med', 12, 6, 1]],
   },
 ];

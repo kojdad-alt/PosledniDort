@@ -1,5 +1,6 @@
 // Věže. Každá úroveň je úplný popis (co není uvedené, dědí se z předchozí). Čtvrtá úroveň je volba ze dvou.
 // dosah v jednotkách světa (políčko = 2), rychlost = výstřelů za sekundu, na: 'zem' | 'vzduch' | 'vse'
+// druh 'past' se staví na cestu (cesta: true), 'podpora' nestřílí a posiluje věže v dosahu (viz jadro/posily.js)
 export const VEZE = {
   peprenka: {
     druh: 'kulka', na: 'vse', strela: 36, barva: 0xd9a066,
@@ -71,6 +72,45 @@ export const VEZE = {
     volby: [
       { id: 'elektro', cena: 300, dmg: 70, retez: 4 },
       { id: 'obri', cena: 320, dmg: 170, rychlost: 1.4, plocha: 3.2 },
+    ],
+  },
+  // salva se rozdělí mezi hmyz v dosahu, na jednoho letí nejvýš naJednoho kousků: na hejna výborné, na šéfa slabé
+  popkorn: {
+    druh: 'kulka', na: 'vse', strela: 15, hop: 1.7, naJednoho: 3, barva: 0xfff3c4,
+    urovne: [
+      { cena: 140, dosah: 7.4, dmg: 7, rychlost: 0.9, salva: 5 },
+      { cena: 130, dosah: 7.9, dmg: 11, rychlost: 0.95, salva: 6 },
+      { cena: 210, dosah: 8.4, dmg: 17, rychlost: 1, salva: 8 },
+    ],
+    volby: [
+      { id: 'kino', cena: 400, dmg: 19, rychlost: 1.15, salva: 15, naJednoho: 4 },
+      { id: 'slany', cena: 380, dmg: 36, prubojnost: 1, naJednoho: 4 },
+    ],
+  },
+  // kdo do medu šlápne, na chvíli se přilepí a ubere porci; porce se samy doplňují
+  med: {
+    druh: 'past', na: 'zem', cesta: true, barva: 0xffb627,
+    urovne: [
+      { cena: 100, dosah: 1.5, dmg: 4, rychlost: 2, zpomal: { sila: 0.45, cas: 0.9 }, lep: 0.9, zasoba: 6, dopln: 0.7 },
+      { cena: 90, dosah: 1.7, dmg: 8, rychlost: 2, zpomal: { sila: 0.52, cas: 1.1 }, lep: 1.1, zasoba: 9, dopln: 1 },
+      { cena: 150, dosah: 1.9, dmg: 14, rychlost: 2, zpomal: { sila: 0.58, cas: 1.3 }, lep: 1.3, zasoba: 13, dopln: 1.4 },
+    ],
+    volby: [
+      { id: 'vcely', cena: 340, vcely: { dosah: 6.5, dmg: 26, rychlost: 3, strela: 9 } },
+      { id: 'vosk', cena: 300, dmg: 18, lep: 1.8, zasoba: 20, dopln: 2.2, mekky: 4 },
+    ],
+  },
+  // posila = o kolik víc; dvě ledničky se nesčítají, platí ta lepší
+  lednice: {
+    druh: 'podpora', na: 'vse', barva: 0x9fd8e8,
+    urovne: [
+      { cena: 150, dosah: 3.4, posila: { rychlost: 0.16 } },
+      { cena: 130, dosah: 3.4, posila: { rychlost: 0.2, dmg: 0.08 } },
+      { cena: 210, dosah: 3.6, posila: { rychlost: 0.25, dmg: 0.15 } },
+    ],
+    volby: [
+      { id: 'vetrak', cena: 340, dosah: 5.4, posila: { rychlost: 0.32, dmg: 0.15, dosah: 0.15 } },
+      { id: 'bufet', cena: 360, posila: { rychlost: 0.3, dmg: 0.45 } },
     ],
   },
 };

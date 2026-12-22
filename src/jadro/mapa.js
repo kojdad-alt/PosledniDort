@@ -34,6 +34,15 @@ export function vytvorMapu(def) {
     const d = cesty[0].body.at(-1); if (Math.hypot(d[0] - p.x, d[1] - p.z) < 3.4) ok = 0;
     volne[r * W + s] = ok;
   }
+  // políčka, kudy cesta vede: sem patří pasti. Kousek od vchodu a u dortu ne.
+  const naCeste = new Uint8Array(W * H);
+  for (let r = 0; r < H; r++) for (let s = 0; s < W; s++) { const p = stred(s, r); naCeste[r * W + s] = cesty.some((c) => c.body.some((b, i) => i * c.krok > 3 && c.delka - i * c.krok > 3.2 && Math.hypot(b[0] - p.x, b[1] - p.z) < 0.7)) ? 1 : 0; }
+  /** Nejbližší bod cesty (střed pruhu a směr), aby past ležela přesně na ní. */
+  function naCestu(x, z) {
+    let nej = Infinity, o = { x, z, smer: 0 };
+    for (const c of cesty) for (let i = 1; i < c.body.length; i++) { const [a, b] = c.body[i], d = Math.hypot(a - x, b - z); if (d < nej) { nej = d; o = { x: a, z: b, smer: Math.atan2(a - c.body[i - 1][0], b - c.body[i - 1][1]) }; } }
+    return o;
+  }
   /** Poloha po d jednotkách cesty; vyplní cil {x, z, smer}, ať se nic nealokuje. */
   function kde(cesta, d, let_, cil) {
     const c = (let_ ? vzdusne : cesty)[cesta], p = omez(d / c.krok, 0, c.body.length - 1), i = Math.min(c.body.length - 2, p | 0), t = p - i, a = c.body[i], b = c.body[i + 1];
@@ -43,6 +52,7 @@ export function vytvorMapu(def) {
   return {
     id: def.id, def, W, H, cesty, vzdusne, stred, kde, delka: (cesta, let_) => (let_ ? vzdusne : cesty)[cesta].delka,
     volne: (s, r) => s >= 0 && r >= 0 && s < W && r < H && volne[r * W + s] === 1,
+    naCestu, naCeste: (s, r) => s >= 0 && r >= 0 && s < W && r < H && naCeste[r * W + s] === 1,
     pole: (x, z) => [Math.round(x / POLE + (W - 1) / 2), Math.round(z / POLE + (H - 1) / 2)],
     dort: { x: cesty[0].body.at(-1)[0], z: cesty[0].body.at(-1)[1] },
   };

@@ -1,6 +1,7 @@
 // Věže z kuchyňského nádobí. Každá má podstavec (nehýbe se), hlavu (míří) a vlastní animaci výstřelu.
 import * as T from '../../vendor/three.min.js';
 import { sit, slij, lakBarvy, kv, val, kou, kuz, soustruh } from './tvary.js';
+import { STAVBA_NOVE } from './veze3dNove.js';
 
 const DREVO = 0xb5713c, DREVO2 = 0x8a5229, KOV = 0xc9d2dd, KOV2 = 0x8e9aab, BILA = 0xfdfcf6, MODRA = 0x1f4e8c, CERVENA = 0xe5484d, ZLATA = 0xffc53d, CERNA = 0x2a2f3a;
 const HVEZDY = [0xffffff, 0x7ee08a, 0x4fb3ff, 0xffc53d];
@@ -13,6 +14,7 @@ function podstavec(uroven) {
 }
 
 const STAVBA = {
+  ...STAVBA_NOVE,
   peprenka(u, volba) {
     const chilli = volba === 'chilli', gat = volba === 'gatling', a = chilli ? 0xc92a2a : DREVO, b = chilli ? 0x7f1d1d : DREVO2, k = 1 + u * 0.05;
     const mlynek = [[soustruh([[0, -0.75], [0.36, -0.75], [0.38, -0.5], [0.24, -0.2], [0.3, 0.15], [0.33, 0.35], [0, 0.35]]), a], [val(0.34, 0.34, 0.1), KOV, 0, 0.4, 0], [soustruh([[0, 0], [0.33, 0], [0.36, 0.2], [0.2, 0.42], [0, 0.45]]), b, 0, 0.45, 0], [kou(0.11, 1), u > 1 ? ZLATA : KOV, 0, 0.96, 0]];
@@ -62,7 +64,7 @@ const STAVBA = {
 /** Věže přesahují svoje políčko jen o chlup, na mobilu jsou díky tomu čitelné. */
 const VEL = 1.16;
 export function postavVez(typ, uroven = 0, volba = null) {
-  const g = new T.Group(), s = STAVBA[typ](Math.min(uroven, 3), volba); s.hlava.position.y = 0; g.add(podstavec(uroven), s.hlava);
+  const g = new T.Group(), s = STAVBA[typ](Math.min(uroven, 3), volba); s.hlava.position.y = 0; if (!s.bezPodstavce) g.add(podstavec(uroven)); g.add(s.hlava);
   let skok = 1, uhelT = Math.PI;
   return {
     koren: g, hlava: s.hlava, skoc() { skok = 0; },
