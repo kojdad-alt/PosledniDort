@@ -1,0 +1,26 @@
+# Pravidla pro úpravy
+
+## Jak je hra poskládaná
+
+- `src/jadro/` jsou pravidla bez DOM a three.js. Běží v Node, krok je vždy 1/60 s, náhoda jen přes `nahoda(seminko)`. Stejné tahy = stejný průběh.
+- `src/data/` jsou věže, hmyz a mapy. Nový obsah má být nový záznam, ne nová větev v kódu.
+- `src/kresleni/` jen čte stav a kreslí. Pravidla dávají vědět přes `h.udalosti` (výstřel, zásah, krádež…), na ně navazují efekty a zvuky v `main.js`.
+- `src/ui/` je HTML nad plátnem ve stylu smaltovaného nádobí: bílý smalt, modrý lem.
+- `POLE` = 2 jednotky na políčko. Cesta hmyzu je křivka, `e.d` je ušlá vzdálenost, `e.zpet` znamená, že utíká s drobkem.
+
+## Pravidla
+
+- Žádné závislosti za běhu kromě `vendor/three.min.js`, žádné stahované obrázky, modely, písma ani nahrávky.
+- Všechno vlastní, nic z existujících her. Svět je kuchyň: věže jsou nádobí a spotřebiče, nepřátelé hmyz.
+- Texty pro hráče patří do `src/texty/cs.js` i `en.js`. Komentáře a názvy v kódu česky.
+- Hra se musí dát hrát myší, klávesnicí i dotykem a vejít se na mobil na šířku (844×390).
+- Uložená data mají předponu `dort.` a stará se nesmí rozbít.
+- Drobky se nikdy neztrácejí ani nemnoží: `dort + ztraceno + nesené = drobku` (hlídá test).
+- Do 260 kreslicích volání a 200 tisíc trojúhelníků ve velké vlně.
+
+## Než pošleš PR
+
+1. `npm test` projde, nové pravidlo má test.
+2. Změna věží, hmyzu nebo vln: `node nastroje/obtiznost.mjs`. Na lehkou má robot vyhrát skoro vždycky, na střední tak napůl, na těžkou výjimečně.
+3. `node nastroje/snimky.mjs snimky` skončí s „konzole bez chyb“ a snímky si prohlédni.
+4. Jeden PR = jedna věc, kterou hráč pozná, nebo jedna oprava.
