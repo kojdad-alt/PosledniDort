@@ -13,6 +13,7 @@ Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posled
 |---|---|
 | Snídaně | jedna cesta a spousta místa |
 | Piknik | dva vchody naproti sobě |
+| Narozeniny | cesta se kříží, z křižovatky trefíš hmyz dvakrát |
 
 | Klávesa | Co dělá |
 |---|---|
