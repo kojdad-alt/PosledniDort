@@ -1,6 +1,6 @@
 // Prostření: jak která mapa vypadá. Všechno je to jen popis, kreslí ho src/kresleni/stul.js, ubrusy.js a prostredi/.
 // ubrus = vzor z ubrusy.js a jeho barvy, stul = [deska, spodní hrana] (null = bez stolu, ubrus leží na zemi), okoli = barva pozadí za vším,
-// mrizka = barva volných políček při stavění (jinak zelená)
+// sero = barva, která ztmaví náhled mapy v menu, mrizka = barva volných políček při stavění (jinak zelená)
 export const PROSTRENI = {
   snidane: {
     ubrus: { vzor: 'kostka', a: '#f7f9fc', b: '#8fb7e8', c: '#4c86cf' }, lem: 0x2f6fc0, stul: [0xc58a52, 0x9c6334],
@@ -16,6 +16,11 @@ export const PROSTRENI = {
     ubrus: { vzor: 'puntiky', a: '#a9dfe4', b: '#ffffff', barvy: ['#ff7fae', '#ffd257', '#8f7bea', '#6fce86'] }, lem: 0xf0569a, stul: [0xf0e4d2, 0xcdb594],
     cesta: { barva: 0xfff1cf, okraj: 0xf0569a, drobky: [0xff5f8f, 0xffc53d, 0x6f8dff, 0x4fc46a, 0xb17cff] }, vchod: 'dira', okoli: 0xb98a5c, mrizka: 0x1f9e6a, prostredi: 'oslava',
     svetlo: { barva: 0xffeedd, sila: 2.9, odkud: [14, 31, 12], nebe: 0xffeaf4, zem: 0xc79a78, rozptyl: 1.35 },
+  },
+  vanoce: {
+    ubrus: { vzor: 'vlocky', a: '#1d5f4a', b: '#eaf6f2', c: '#e3b34c', d: '#17493a' }, lem: 0xb3262e, stul: [0x7d4a2b, 0x56301a],
+    cesta: { barva: 0xd79a5c, okraj: 0xfff8ec, drobky: [0xffffff, 0xd7263d, 0xffffff, 0x3aa35c] }, vchod: 'dira', okoli: 0x1c1210, mrizka: 0xbff5c8, sero: 'rgba(24,10,44,.22)', prostredi: 'vanoce',
+    svetlo: { barva: 0xffcf96, sila: 2, odkud: [-13, 30, 10], nebe: 0xb4c2f0, zem: 0x9a5f3c, rozptyl: 1.25 },
   },
 };
 export const prostreniMapy = (def) => PROSTRENI[def.prostreno ?? def.id] ?? PROSTRENI.snidane;

@@ -29,4 +29,14 @@ export const MAPY = [
     prekazky: [[1, 5, 1.7, 'darek'], [14, 1, 1.1, 'cepicka'], [13, 10, 1.3, 'muffin'], [20, 1, 1.4, 'darek'], [20, 11, 1.1, 'cepicka'], [0, 11, 0.8, 'limonada'], [6, 4, 1, 'muffin']],
     ukazka: [['mixer', 10, 5, 2], ['peprenka', 12, 4, 2], ['toustovac', 12, 8, 2], ['zmrzlina', 14, 8, 1], ['horak', 14, 4, 1], ['placacka', 16, 8, 1], ['peprenka', 16, 4, 1]],
   },
+  { // dlouhá spirála ke středu, létající hmyz si ji ale zkrátí a letí rovnou k dortu
+    id: 'vanoce', sloupcu: 22, radku: 13, cukr: 250, drobku: 20, odolnost: 1.32,
+    cesty: [[[-1, 1], [20, 1], [20, 10], [2, 10], [2, 4], [17, 4], [17, 7], [8, 7]]],
+    vlny: { // pomalé průvody po perníku a mouchy, které láká světlo svíček
+      4: [['snek', 4, 2.6, 0], ['moucha', 4, 1.4, 6]], 8: [['moucha', 12, 0.8, 0], ['snek', 5, 2, 3]], 9: [['beruska', 12, 1.2, 0]], 11: [['moucha', 20, 0.55, 0]],
+      13: [['snek', 12, 1.4, 0], ['beruska', 8, 1.2, 5]], 15: [['srsen', 2, 6, 0], ['snek', 8, 1.6, 2]], 19: [['srsen', 2, 4, 0], ['beruska', 18, 0.8, 3]], 22: [['moucha', 34, 0.35, 0], ['snek', 14, 1.1, 2]],
+    },
+    prekazky: [[18.5, 5.5, 1.3, 'venec'], [0.2, 7, 1.5, 'chaloupka'], [10, 2.5, 0.7, 'svicka'], [5, 5.5, 0.7, 'svicka'], [14, 8.5, 0.7, 'svicka'], [18.5, 12, 1.2, 'cukrovi'], [3, 12, 0.8, 'ozdoba'], [11.5, 5.5, 0.9, 'mandarinky'], [21, 12, 0.7, 'ozdoba']],
+    ukazka: [['toustovac', 13, 5, 2], ['peprenka', 15, 5, 2], ['mixer', 18, 3, 1], ['zmrzlina', 15, 9, 1], ['horak', 13, 3, 1], ['placacka', 10, 5, 1], ['peprenka', 12, 8, 1]],
+  },
 ];
