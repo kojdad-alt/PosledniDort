@@ -15,7 +15,7 @@ export function vytvorHromadky(promitni, nejvic = 24) {
     const c = { klic, text: m ? znak + n : text, n, x, y, z, barva, trida, px: p[0], py: p[1], zdvih: 0, vek: 0, odZmeny: 0, skok: 1 };
     // co se nesčítá, to si najde volný řádek nad tím, co už tam je
     for (let i = 0; i < 6 && zive.some((d) => kryje(c, d)); i++) { c.py -= RADEK; c.zdvih += RADEK; }
-    if (zive.length >= nejvic) zive.shift();
+    if (zive.length >= nejvic) { if (trida) return null; zive.shift(); } // poškození nesmí vytlačit cukr a drobky
     zive.push(c); return c;
   }
   function krok(dt) {
