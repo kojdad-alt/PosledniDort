@@ -13,6 +13,14 @@ export function vytvorPortrety(model) {
   const uklid = (g) => { s.remove(g); g.traverse((o) => o.geometry?.dispose?.()); };
   return {
     /** Obrázek (data URL) daného druhu; podruhé se už nefotí. */
-    foto(druh, vel = 160) { const id = druh + vel; if (!hotove.has(id)) { f.setPixelRatio(1); f.setSize(vel, vel, false); const g = postav(druh, 0.62); f.render(s, k); hotove.set(id, c.toDataURL()); uklid(g); } return hotove.get(id); },
+    foto(druh, vel = 160) { const id = druh + vel; if (!hotove.has(id)) { f.setPixelRatio(1); f.setSize(vel, vel, false); k.aspect = 1; const g = postav(druh, 0.62); f.render(s, k); hotove.set(id, c.toDataURL()); uklid(g); } return hotove.get(id); },
+    /** Otáčející se model do atlasu; myší nebo prstem se dá natočit. Kreslí se jen mezi otevřením a zavri(). */
+    zive(druh) {
+      const m = model(druh), g = new T.Group(), b = new T.Box3().setFromObject(m), st = b.getCenter(new T.Vector3()), r = b.getSize(new T.Vector3()).length() / 2, d = r / Math.sin((k.fov / 2) * Math.PI / 180) * 0.7; m.position.sub(st); g.add(m); let u = 0.5, tah = null, sam = 1;
+      c.className = 'model'; c.onpointerdown = (e) => { tah = e.clientX; c.setPointerCapture(e.pointerId); }; c.onpointermove = (e) => { if (tah !== null) { u += (e.clientX - tah) * 0.012; tah = e.clientX; sam = 0; } }; c.onpointerup = c.onpointercancel = () => { tah = null; };
+      return { platno: c,
+        krok(dt) { const w = c.clientWidth, v = c.clientHeight; if (!w || !v) return; sam = Math.min(1, sam + dt * 0.4); if (tah === null) u += dt * 0.8 * sam; f.setPixelRatio(Math.min(2, devicePixelRatio || 1)); f.setSize(w, v, false); k.aspect = w / v; k.clearViewOffset(); const o = Math.max(1, (v / w) * 1.25); k.position.set(0, d * 0.4 * o, d * 0.92 * o); k.lookAt(0, 0, 0); k.updateProjectionMatrix(); g.rotation.y = u; s.add(g); f.render(s, k); s.remove(g); },
+        zavri() { k.aspect = 1; c.remove(); c.onpointerdown = c.onpointermove = c.onpointerup = c.onpointercancel = null; uklid(g); } };
+    },
   };
 }
