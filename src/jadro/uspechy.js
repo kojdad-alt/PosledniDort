@@ -16,7 +16,7 @@ export function zapocti(p, h, u) {
     case 'souhra': plus('souhra.' + u.id); break;
     case 'vlna': if (u.brzy) plus('brzy'); break;
     case 'vlnaHotova': nejvic('maxVlna', u.cislo); nejvic('maxCukr', h.cukr); if (u.cislo === 10 && h.veze.length <= MALO_VEZI && !h.stat.prodane) plus('malo'); break;
-    case 'vyhra': plus('her'); plus('vyhra.' + h.obtiznost); plus('mapa.' + h.mapa.id); if (!h.ztraceno) plus('cista'); break;
+    case 'vyhra': plus('her'); if (h.vyzva) { if (!p.vyzvy[h.vyzva]?.hvezdy) plus('vyzev'); break; } plus('vyhra.' + h.obtiznost); plus('mapa.' + h.mapa.id); if (!h.ztraceno) plus('cista'); break;
     case 'prohra': if (!h.vyhrano) plus('her'); break;
   }
 }

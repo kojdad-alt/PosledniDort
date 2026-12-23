@@ -18,10 +18,10 @@ export const DT = 1 / 60;
 export const MIRENI = ['prvni', 'posledni', 'silny', 'blizky'];
 export const OBTIZNOST = { lehka: { hp: 0.78, cukr: 1.15 }, stredni: { hp: 1, cukr: 1 }, tezka: { hp: 1.28, cukr: 0.92 } };
 
-export function novaHra(mapa, { obtiznost = 'stredni', seminko = 1, recepty = [], upravy = slozUpravy(recepty.map((id) => RECEPTY[id]?.upravy)) } = {}) {
+export function novaHra(mapa, { obtiznost = 'stredni', seminko = 1, cilVln = VLNY.length, vyzva = null, recepty = [], upravy = slozUpravy(recepty.map((id) => RECEPTY[id]?.upravy)) } = {}) {
   const O = OBTIZNOST[obtiznost], drobku = mapa.def.drobku + (upravy.drobku ?? 0);
   return {
-    mapa, obtiznost, O, recepty, upravy, r: nahoda(seminko), cas: 0, cukr: Math.round(mapa.def.cukr * O.cukr * (upravy.zacatek ?? 1)) + (upravy.cukr ?? 0), vlna: 0, cilVln: VLNY.length, stav: 'stavba',
+    mapa, obtiznost, O, recepty, upravy, r: nahoda(seminko), cas: 0, cukr: Math.round(mapa.def.cukr * O.cukr * (upravy.zacatek ?? 1)) + (upravy.cukr ?? 0), vlna: 0, cilVln, vyzva, stav: 'stavba',
     dort: drobku, drobku, ztraceno: 0, vyhrano: 0, vyplaceno: 0, veze: [], hmyz: [], strely: [], fronta: [], doVlny: 0, dalsiId: 1, udalosti: [], triky: noveTriky(), souhry: {}, stat: { zabito: 0, vydelano: 0, vraceno: 0, med: 0 },
   };
 }
@@ -64,6 +64,11 @@ export function prodej(h, v) {
 }
 
 // ---------- vlny ----------
+/** Co přileze v téhle hře ve vlně `cislo`: [druh, počet, rozestup, zpoždění]. */
+export function slozeni(h, cislo) {
+  const { pocet = 1, poradi } = h.upravy, v = slozVlnu(poradi?.[cislo - 1] ?? cislo, h.mapa.def.vlny);
+  return pocet === 1 ? v : v.map(([druh, n, roz, zp]) => (HMYZ[druh].sef ? [druh, n, roz, zp] : [druh, Math.max(1, Math.round(n * pocet)), roz / pocet, zp]));
+}
 /** Spustí další vlnu. Kdo ji pustí dřív, než dolezla předchozí, dostane cukr navíc. */
 export function pustVlnu(h) {
   if (h.stav === 'konec' || h.fronta.length) return false;
@@ -71,7 +76,7 @@ export function pustVlnu(h) {
   if (brzy) { h.cukr += brzy; }
   h.vlna++; h.stav = 'vlna';
   const n = h.mapa.cesty.length;
-  slozVlnu(h.vlna, h.mapa.def.vlny).forEach(([druh, pocet, rozestup, zpozdeni], g) => { for (let i = 0; i < pocet; i++) h.fronta.push({ cas: h.cas + zpozdeni + i * rozestup, druh, cesta: (g + i) % n, vlna: h.vlna }); });
+  slozeni(h, h.vlna).forEach(([druh, pocet, rozestup, zpozdeni], g) => { for (let i = 0; i < pocet; i++) h.fronta.push({ cas: h.cas + zpozdeni + i * rozestup, druh, cesta: (g + i) % n, vlna: h.vlna }); });
   h.fronta.sort((a, b) => a.cas - b.cas);
   h.udalosti.push({ typ: 'vlna', cislo: h.vlna, brzy });
   return true;

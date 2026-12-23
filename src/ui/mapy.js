@@ -9,7 +9,7 @@ import { malujUbrus } from '../kresleni/ubrusy.js';
 const K = 14, nahledy = {}, css = (n) => '#' + n.toString(16).padStart(6, '0');
 const ZAMEK = '<svg class="zamek" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#fdfcf6" stroke-width="3"/><rect x="4" y="10" width="16" height="11" rx="3" fill="#ffc53d" stroke="#fdfcf6" stroke-width="1.6"/><circle cx="12" cy="15.5" r="1.9" fill="#8a5a12"/></svg>';
 
-function nahled(def) {
+export function nahled(def) {
   if (nahledy[def.id]) return nahledy[def.id];
   const P = prostreniMapy(def), m = vytvorMapu(def), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = m.W * K; c.height = m.H * K;
   const sx = (v) => (v / POLE + m.W / 2) * K, sz = (v) => (v / POLE + m.H / 2) * K, kolo = (px, pz, r, b) => { x.fillStyle = b; x.beginPath(); x.arc(px, pz, r, 0, 7); x.fill(); };

@@ -1,6 +1,6 @@
 // Trvalý postup hráče mezi hrami: hvězdy a kuchařka. Jen data a pravidla, ukládání a kreslení je jinde.
 import { RECEPTY } from '../data/kucharka.js';
-import { hvezdy } from './hra.js';
+import { jeDen } from './vyzva.js';
 
 const VERZE = 1, cele = (x) => (Number.isFinite(x) && x > 0 ? Math.floor(x) : 0);
 
@@ -9,7 +9,8 @@ const jenCisla = (o) => Object.fromEntries(Object.entries(o && typeof o === 'obj
 
 /** Z čehokoli, co leželo v úložišti, udělá použitelný postup. Neznámé recepty zmizí a jejich hvězdy se tím uvolní. */
 export function opravPostup(d) {
-  const z = d && typeof d === 'object' && !Array.isArray(d) ? d : {}, p = { ...z, v: VERZE, hvezdy: cele(z.hvezdy), recepty: [], pocty: jenCisla(z.pocty), uspechy: jenCisla(z.uspechy) };
+  const z = d && typeof d === 'object' && !Array.isArray(d) ? d : {}, p = { ...z, v: VERZE, hvezdy: cele(z.hvezdy), recepty: [], pocty: jenCisla(z.pocty), uspechy: jenCisla(z.uspechy), vyzvy: {} };
+  for (const [den, d] of Object.entries(z.vyzvy && typeof z.vyzvy === 'object' ? z.vyzvy : {})) if (jeDen(den) && d) p.vyzvy[den] = { pokusu: cele(d.pokusu), kolikaty: cele(d.kolikaty), vyplaceno: cele(d.vyplaceno), hvezdy: Math.min(3, cele(d.hvezdy)), vlna: cele(d.vlna), zbylo: cele(d.zbylo), drobku: cele(d.drobku) || 20 };
   const chce = Array.isArray(z.recepty) ? z.recepty : [];
   for (let zmena = true; zmena;) { zmena = false; for (const id of chce) if (naucSe(p, id)) zmena = true; }
   return p;
@@ -24,6 +25,8 @@ export function hvezdyZaHru(h) {
 }
 /** Připíše, co za tuhle hru ještě nebylo vyplaceno, a vrátí kolik. Dá se volat opakovaně. */
 export function vyplat(p, h) {
+  const den = h.vyzva && p.vyzvy[h.vyzva]; // výzva jde hrát pořád dokola, hvězdy z ní jsou ale jen jednou za den
+  if (den) { const n = Math.max(0, hvezdyZaHru(h) - den.vyplaceno); den.vyplaceno += n; p.hvezdy += n; return n; }
   const n = Math.max(0, hvezdyZaHru(h) - (h.vyplaceno ?? 0)); h.vyplaceno = (h.vyplaceno ?? 0) + n; p.hvezdy += n; return n;
 }
 

@@ -1,7 +1,6 @@
 // Robot, který hru hraje sám. Slouží k ladění obtížnosti a testům, hráče nahrazovat nemá. um 0..1 = jak dobře volí.
 import { VEZE } from '../data/veze.js';
-import { postav, vylepsi, pustVlnu, krok, muzuStavet, cenaVeze, cenaDalsi, kamStoji, ocisti } from './hra.js';
-import { slozVlnu } from './vlny.js';
+import { postav, vylepsi, pustVlnu, krok, muzuStavet, cenaVeze, cenaDalsi, kamStoji, ocisti, povolena, slozeni } from './hra.js';
 import { HMYZ } from '../data/hmyz.js';
 import { nahoda } from './matika.js';
 import { TRIKY } from '../data/triky.js';
@@ -34,11 +33,12 @@ function trikyRobota(b, h) {
 export function tahRobota(b, h) {
   trikyRobota(b, h);
   for (const v of h.veze) if (v.sit > 0 && b.r() < 0.4 + b.um * 0.6) ocisti(h, v);
+  const smi = TYPY.filter((k) => povolena(h, k));
   for (let pokusu = 0; pokusu < 12; pokusu++) {
-    const pristi = slozVlnu(h.vlna + 1, h.mapa.def.vlny), dalsi = slozVlnu(h.vlna + 2, h.mapa.def.vlny), vzduchu = [...pristi, ...dalsi].some(([d]) => HMYZ[d].let), proti = h.veze.filter((v) => v.typ === 'placacka').length, zem = h.veze.filter((v) => v.typ !== 'placacka');
+    const pristi = slozeni(h, h.vlna + 1), dalsi = slozeni(h, h.vlna + 2), vzduchu = [...pristi, ...dalsi].some(([d]) => HMYZ[d].let), proti = h.veze.filter((v) => v.typ === 'placacka').length, zem = h.veze.filter((v) => v.typ !== 'placacka');
     let typ;
-    if (vzduchu && proti < 1 + h.vlna / 7 && h.vlna > 2) typ = 'placacka';
-    else { const poradi = ['peprenka', 'peprenka', 'zmrzlina', 'toustovac', 'mixer', 'peprenka', 'med', 'popkorn', 'lednice', 'horak', 'toustovac', 'zmrzlina', 'mixer', 'popkorn', 'med', 'horak', 'peprenka']; typ = b.r() < b.um ? poradi[zem.length % poradi.length] : TYPY[(b.r() * TYPY.length) | 0]; }
+    if (vzduchu && smi.includes('placacka') && proti < 1 + h.vlna / 7 && h.vlna > 2) typ = 'placacka';
+    else { const poradi = ['peprenka', 'peprenka', 'zmrzlina', 'toustovac', 'mixer', 'peprenka', 'med', 'popkorn', 'lednice', 'horak', 'toustovac', 'zmrzlina', 'mixer', 'popkorn', 'med', 'horak', 'peprenka'].filter((k) => smi.includes(k)); typ = poradi.length && b.r() < b.um ? poradi[zem.length % poradi.length] : smi[(b.r() * smi.length) | 0]; }
     // dobrý hráč víc vylepšuje, než staví
     const kandidati = h.veze.filter((v) => v.uroven < 3).sort((a, c) => a.uroven - c.uroven || c.dmg - a.dmg);
     if (zem.length >= 4 + h.vlna * 0.45 && kandidati.length) {

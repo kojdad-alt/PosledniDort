@@ -11,6 +11,8 @@ Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posled
 - 25 vln se čtyřmi šéfy, potom nekonečná řada. Tři obtížnosti, na každé mapě se sbírají hvězdy.
 - Další mapa se odemkne výhrou nebo po 15 přežitých vlnách na té předchozí.
 - Termit kouše věže, pavouk je zamotává, hovnivál kryje ostatní koulí. Kdo je kdo a jak na něj, ukáže atlas hmyzu.
+- Denní výzva: každý den jiný stůl, čtyři druhy nádobí a dvě zvláštní okolnosti, pro všechny stejné.
+- Hvězdy z dohraných her utratíš v kuchařce za trvalé recepty. K tomu úspěchy a hra, která se sama ukládá.
 
 | Mapa | V čem je jiná |
 |---|---|
@@ -33,6 +35,6 @@ Tower defense na kuchyňském stole. Hmyz leze po ubrusu a krade drobky z posled
 
 ## Pro vývojáře
 
-Žádné sestavování, stačí složku pustit přes libovolný webový server. `npm test` spustí testy pravidel, `node nastroje/obtiznost.mjs` nechá hru odehrát robotem a ukáže, jak je těžká. Víc v `AGENTS.md`.
+Žádné sestavování, stačí složku pustit přes libovolný webový server. `npm test` spustí testy pravidel, `node nastroje/obtiznost.mjs` nechá hru odehrát robotem a ukáže, jak je těžká (`--kucharka` se všemi recepty), `node nastroje/vyzvy.mjs` totéž pro denní výzvy. Víc v `AGENTS.md`.
 
 Používá [three.js](https://threejs.org) (licence MIT, viz `vendor/LICENSE-three.txt`).
