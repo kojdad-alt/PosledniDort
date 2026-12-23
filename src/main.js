@@ -8,6 +8,7 @@ import { vytvorRadost } from './kresleni/radost.js';
 import { vytvorOslavu } from './kresleni/oslava.js';
 import { vytvorBilanci } from './ui/bilance.js';
 import { vytvorNavod } from './ui/navod.js';
+import { zapniOffline } from './offline.js';
 import { VEZE } from './data/veze.js';
 import { MAPY } from './data/mapy.js';
 import * as kampan from './jadro/kampan.js';
@@ -248,7 +249,7 @@ function krok(skutecne) {
   const pracuje = { mixer: 0, horak: 0 }; for (const v of h.veze) { modely.get(v.id)?.krok(v, cas, stav === 'pauza' ? 0 : dt); if (v.v.druh === 'plamen' && v.cil && v.vystrel < 0.17 && stav !== 'pauza') { efekty.plamen(v.x, 1.25, v.z, v.smer, v.v.dosah, v.v.sirka, v.volba === 'modry'); pracuje.horak++; } if (v.v.druh === 'kolem' && v.cil) pracuje.mixer++; }
   zvuk.tise = stav === 'menu'; zvuk.smycky(stav === 'hra' ? pracuje : {});
   if (zvuk.ctx) { hudba ??= vytvorHudbu(zvuk.ctx, zvuk.vystupHudby); hudba.krok(...naladaHry(h, stav === 'konec' && oslava.vyhra && !oslava.bezi ? 'menu' : stav), stav === 'pauza'); }
-  hmyz.krok(h, cas, VZDUCH); stavy.krok(h, modely, cas, stav === 'pauza' ? 0 : dt); sef3d.krok(h); kresliStrely(); stul.dort.nastav(h.dort - radost.naCeste); stul.dort.krok(cas, dt); stul.krok(cas, h); if (stav !== 'pauza') { const d = dt * (stav === 'hra' ? 1 + (rych - 1) * 0.5 : 1); efekty.krok(d); radost.krok(d); bilance.krok(skutecne); oslava.krok(skutecne, mapa, [...modely.values()], nast.klid); } ui.classList.toggle('slavi', oslava.bezi && oslava.vyhra);
+  hmyz.krok(h, cas, VZDUCH); stavy.krok(h, modely, cas, stav === 'pauza' ? 0 : dt); sef3d.krok(h); kresliStrely(); stul.dort.nastav(h.dort - radost.naCeste); stul.dort.krok(cas, dt); stul.krok(cas, h); if (stav !== 'pauza') { const d = dt * (stav === 'hra' ? 1 + (rych - 1) * 0.5 : 1); efekty.krok(d); radost.krok(d); bilance.krok(skutecne); oslava.krok(skutecne, mapa, [...modely.values()], nast.klid); } ui.classList.toggle('vMenu', stav === 'menu'); ui.classList.toggle('slavi', oslava.bezi && oslava.vyhra);
   dosah.visible = false; mrizka.visible = !!vyber && stav === 'hra' && !VEZE[vyber].cesta; mrizkaC.visible = !!vyber && stav === 'hra' && !!VEZE[vyber].cesta; let nahled = null;
   if (duch) { const ok = kurzor && J.muzuStavet(h, duch.typ, ...kurzor), nad = kurzor && kurzor[0] >= 0 && kurzor[1] >= 0 && kurzor[0] < mapa.W && kurzor[1] < mapa.H; duch.m.koren.visible = !!nad; if (nad) { const p = J.kamStoji(h, duch.typ, ...kurzor), na = J.mistoPro(h, duch.typ, ...kurzor) ? p : mapa.stred(...kurzor); if (VEZE[duch.typ].cesta) duch.m.hlava.rotation.y = p.smer; if (VEZE[duch.typ].druh === 'podpora') nahled = { x: p.x, z: p.z, dosah: VEZE[duch.typ].urovne[0].dosah }; p.x = na.x; p.z = na.z; duch.m.koren.position.set(p.x, 0, p.z); ukazDosah(p.x, p.z, J.vlastnostiVeze(h, duch.typ, 0).dosah, ok); } }
   else if (vez && stav === 'hra') ukazDosah(vez.x, vez.z, vez.v.dosah);
@@ -261,6 +262,6 @@ function krok(skutecne) {
 }
 let minule = performance.now();
 function smycka(ted) { requestAnimationFrame(smycka); const dt = Math.min(0.1, (ted - minule) / 1000); minule = ted; kvalita.snimek(dt); krok(dt); }
-pouzijNastaveni(); akce.menu();
+pouzijNastaveni(); akce.menu(); zapniOffline(ui);
 if (dotaz.has('test')) window.__dort = { krok, akce, J, r, R, zvuk, postup, get hudba() { return hudba; }, get h() { return h; }, get mapa() { return mapa; }, get stav() { return stav; }, set vez(v) { vez = v; }, set kurzor(k) { kurzor = k; }, set cilTriku(c) { cilTriku = c; }, get miri() { return miri; }, pouzijTrik, navod, naObrazovku(x, z) { bod3.set(x, 0, z).project(kam); return [(bod3.x + 1) / 2 * innerWidth, (1 - bod3.y) / 2 * innerHeight]; }, set rych(x) { rych = x; }, pohled };
 else requestAnimationFrame(smycka);
