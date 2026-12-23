@@ -14,19 +14,19 @@ export const VLNY = [
   [['beruska', 6, 1.6, 0], ['mravenec', 14, 0.5, 4]],
   [['rohac', 1, 1, 0], ['mravenec', 12, 0.8, 4]],
   [['moucha', 14, 0.7, 0], ['blecha', 12, 0.5, 5]],
-  [['housenka', 9, 1.4, 0], ['snek', 5, 2.2, 5]],
-  [['beruska', 12, 1, 0], ['moucha', 8, 0.9, 6]],
+  [['termit', 6, 1.8, 0], ['housenka', 7, 1.4, 5]],
+  [['hovnival', 3, 4, 0], ['mravenec', 18, 0.6, 1], ['beruska', 6, 1.2, 8]],
   [['mravenec', 40, 0.28, 0]],
   [['srsen', 1, 1, 0], ['moucha', 14, 0.7, 3], ['blecha', 14, 0.5, 8]],
   [['snek', 14, 1.3, 0], ['beruska', 8, 1.2, 6]],
-  [['housenka', 14, 1, 0], ['blecha', 22, 0.35, 6]],
-  [['moucha', 26, 0.45, 0], ['snek', 8, 1.6, 4]],
+  [['pavouk', 4, 2.5, 0], ['housenka', 10, 1, 4], ['blecha', 16, 0.4, 8]],
+  [['mura', 10, 1, 0], ['moucha', 14, 0.6, 3], ['snek', 8, 1.6, 4]],
   [['beruska', 20, 0.75, 0], ['mravenec', 30, 0.3, 6]],
   [['rohac', 2, 8, 0], ['beruska', 10, 1.2, 4], ['moucha', 14, 0.7, 10]],
   [['housenka', 20, 0.8, 0], ['snek', 12, 1.2, 6]],
   [['blecha', 50, 0.2, 0], ['beruska', 14, 0.8, 5]],
   [['srsen', 3, 5, 0], ['moucha', 24, 0.5, 4]],
-  [['snek', 24, 0.8, 0], ['housenka', 16, 1, 6], ['beruska', 16, 0.8, 12]],
+  [['snek', 24, 0.8, 0], ['hovnival', 6, 2.5, 4], ['termit', 10, 1.2, 8], ['mura', 8, 1, 12]],
   [['rohac', 4, 6, 0], ['srsen', 2, 8, 8], ['mravenec', 50, 0.25, 6], ['beruska', 18, 0.8, 14]],
 ];
 
@@ -38,7 +38,7 @@ export const odmena = (vlna) => Math.max(0.45, 1 - 0.022 * (vlna - 1));
 export function slozVlnu(cislo, zvlast = null) {
   if (zvlast?.[cislo]) return zvlast[cislo];
   if (cislo <= VLNY.length) return VLNY[cislo - 1];
-  const r = nahoda(cislo * 7919), druhy = ['mravenec', 'blecha', 'snek', 'moucha', 'housenka', 'beruska'], out = [];
+  const r = nahoda(cislo * 7919), druhy = ['mravenec', 'blecha', 'snek', 'moucha', 'housenka', 'beruska', 'termit', 'hovnival', 'pavouk', 'mura'], out = [];
   let rozpocet = 1500 + (cislo - 25) * 130, zp = 0;
   if (cislo % 5 === 0) { out.push(['rohac', 2 + ((cislo - 25) / 5 | 0), 5, 0]); rozpocet *= 0.6; }
   if (cislo % 4 === 0) out.push(['srsen', 2 + ((cislo - 25) / 6 | 0), 4, 4]);
