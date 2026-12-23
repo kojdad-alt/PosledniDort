@@ -8,18 +8,21 @@ const HRA = { peprenka: [0.1, 130], gatling: [0.075, 130], chilli: [0.17, 110], 
 const SMYCKY = { mixer: 0.025, horak: 0.028 }, VARIANT = 3;
 
 export function vytvorZvuk() {
-  let ctx = null, hlavni, efekty, hudba, ticho = localStorage.getItem('dort.ticho') === '1', tise = false; const naposled = {}, hotove = {}, bezi = {}, hlas = { efekty: 0.8, hudba: 0.6 };
+  let ctx = null, hlavni, efekty, hudba, ticho = localStorage.getItem('dort.ticho') === '1', tise = false; const naposled = {}, hotove = {}, bezi = {}, hlas = { efekty: 0.8, hudba: 0.5 };
   const vzorek = (k, i = 0) => ((hotove[k] ??= [])[i] ??= (() => { const d = VZORKY[k](i * 101 + 7), b = ctx.createBuffer(1, d.length, SR); b.copyToChannel(d, 0); return b; })());
   function start() {
     if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
     const A = window.AudioContext ?? window.webkitAudioContext; if (!A) return; ctx = new A();
     hlavni = ctx.createGain(); efekty = ctx.createGain(); hudba = ctx.createGain(); const lis = ctx.createDynamicsCompressor(); Object.entries({ threshold: -9, knee: 8, ratio: 10, attack: 0.003, release: 0.16 }).forEach(([k, v]) => { lis[k].value = v; });
     // pojistka: zvuky nesmí syčet ani řezat do uší
-    const mekky = ctx.createBiquadFilter(); mekky.type = 'lowpass'; mekky.frequency.value = 2200; mekky.Q.value = 0.3; efekty.connect(mekky).connect(hlavni); hudba.connect(hlavni); hlavni.connect(lis).connect(ctx.destination); nastav();
+    const mekky = ctx.createBiquadFilter(); mekky.type = 'lowpass'; mekky.frequency.value = 2200; mekky.Q.value = 0.3; efekty.connect(mekky).connect(hlavni); hudba.connect(hlavni);
+    // úplně na konci měkký strop: ani sto zásahů s hudbou dohromady nezačne chrčet
+    const strop = ctx.createWaveShaper(), pred = ctx.createGain(); pred.gain.value = 1 / 1.5; strop.curve = Float32Array.from({ length: 1025 }, (_, i) => { const x = (i / 512 - 1) * 1.5, a = Math.abs(x); return Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.28 * Math.tanh((a - 0.7) / 0.28)); });
+    hlavni.connect(lis).connect(pred).connect(strop).connect(ctx.destination); nastav(); document.addEventListener('visibilitychange', () => (document.hidden ? ctx.suspend() : ctx.resume()));
     // zbytek vzorků se dopočítá po kouskách, ať první výstřel neškubne
     const fronta = Object.keys(VZORKY).flatMap((k) => (HRA[k] ? [0, 1, 2] : [0]).map((i) => [k, i])), dal = () => { const p = fronta.shift(); if (!p) return; vzorek(...p); setTimeout(dal, 12); }; dal();
   }
-  function nastav() { if (!ctx) return; const t = ctx.currentTime; hlavni.gain.setTargetAtTime(ticho ? 0 : 0.85, t, 0.02); efekty.gain.setTargetAtTime(hlas.efekty ** 1.6, t, 0.02); hudba.gain.setTargetAtTime(hlas.hudba ** 1.6, t, 0.05); }
+  function nastav() { if (!ctx) return; const t = ctx.currentTime; hlavni.gain.setTargetAtTime(ticho ? 0 : 0.8, t, 0.02); efekty.gain.setTargetAtTime(hlas.efekty ** 1.6, t, 0.02); hudba.gain.setTargetAtTime(hlas.hudba ** 1.6, t, 0.05); }
   function hraj(k, { h = 0.3, x = 0, rych = 1 } = {}) {
     if (!ctx) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = vzorek(k, HRA[k] ? (Math.random() * VARIANT) | 0 : 0); s.playbackRate.value = rych; g.gain.value = h;
     s.connect(g); if (Number.isFinite(x) && x && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = omez(x / 30, -0.65, 0.65); g.connect(p).connect(efekty); } else g.connect(efekty); s.start();
