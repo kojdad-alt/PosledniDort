@@ -2,6 +2,7 @@
 import * as T from '../vendor/three.min.js';
 import { vytvorMapu, POLE } from './jadro/mapa.js';
 import * as J from './jadro/hra.js';
+import { zabal, rozbal, nahled } from './jadro/ulozena.js';
 import { tlum, omez } from './jadro/matika.js';
 import { MAPY } from './data/mapy.js';
 import * as kampan from './jadro/kampan.js';
@@ -87,9 +88,13 @@ function cislo(text, x, y, z, barva = '#fff') { bod3.set(x, y, z).project(kam); 
 // ---------- akce hráče ----------
 function pripravMapu(id) { if (mapa?.id === id) return; stul?.zahod(); mapa = vytvorMapu(MAPY.find((m) => m.id === id) ?? MAPY[0]); stul = postavStul(scena, mapa); postavMrizku(); rozmer(); }
 function novaHra() { for (const m of modely.values()) { scena.remove(m.koren); m.zahod(); } modely = new Map(); pripravMapu(prohlizena); nova = null; h = J.novaHra(mapa, { obtiznost: nast.obtiznost, seminko: (Math.random() * 1e6) | 0 }); vyber = null; vez = null; miri = null; zbytek = 0; ukazDucha(null); triky3d.vymaz(); Object.assign(pohled, { cx: 0, cz: 0, cp: 1 }); zpomaleni = 0; sefVlny = 0; sefbar.schovej(); atlas.schovejKartu(); }
+// Rozehraná hra se ukládá jen mezi vlnami. Kdo zavře stránku uprostřed vlny, začne ji znovu.
+const rozehrana = () => nahled(nacti('rozehrana', null), MAPY);
+function ulozHru() { if (stav !== 'menu' && h.stav === 'stavba' && h.vlna > 0) uloz('rozehrana', zabal(h)); }
 const akce = {
   hrat() { if (!odemcena(prohlizena)) return; novaHra(); stav = 'hra'; R.zavriObr(); R.ukaz(true); }, znovu() { akce.hrat(); }, dal() { stav = 'hra'; R.zavriObr(); R.ukaz(true); },
-  menu() { novaHra(); stav = 'menu'; R.ukaz(false); ukazMenu(); ukazkaDoMenu(); },
+  pokracuj() { const u = rozehrana(); if (!u) return akce.menu(); Object.assign(nast, { mapa: u.mapa, obtiznost: u.obtiznost }); prohlizena = u.mapa; novaHra(); if (!rozbal(h, nacti('rozehrana', null))) { uloz('rozehrana', null); return akce.menu(); } udalosti(); stav = 'hra'; R.zavriObr(); R.ukaz(true); },
+  menu() { if (h) ulozHru(); novaHra(); stav = 'menu'; R.ukaz(false); ukazMenu(); ukazkaDoMenu(); },
   obtiznost(o) { nast.obtiznost = o; uloz('nastaveni', nast); ukazMenu(); },
   mapa(id) { if (id === prohlizena) return; prohlizena = id; if (odemcena(id)) { nast.mapa = id; uloz('nastaveni', nast); } akce.menu(); },
   dalsiMapa() { const d = kampan.nasledujici(mapa.id); if (!d || !odemcena(d)) return; prohlizena = nast.mapa = d; uloz('nastaveni', nast); akce.hrat(); },
@@ -109,7 +114,7 @@ const akce = {
   prodej() { if (vez) { J.prodej(h, vez); vez = null; } }, mireni() { if (vez) { vez.mireni = J.MIRENI[(J.MIRENI.indexOf(vez.mireni) + 1) % 4]; zvuk.klik(); } }, zrus() { vyber = null; vez = null; miri = null; R.popis(null); ukazDucha(null); },
 };
 const R = vytvorRozhrani(ui, akce, vyfotVeze(), zvuk, portrety.foto), sefbar = vytvorSefbar(ui, portrety, (x) => R.hlaska(x)), atlas = vytvorAtlas(ui, portrety, zvuk, { nacti, uloz, otevrit: (d) => akce.atlas(d) });
-function ukazMenu() { R.menu({ ...nast, mapa: prohlizena }, { rekord, odemcena }); }
+function ukazMenu() { R.menu({ ...nast, mapa: prohlizena }, { rekord, odemcena }, rozehrana()); }
 
 function klepni(x, y, dotyk) {
   const p = naStole(x, y); if (!p || stav !== 'hra') return; const [s, q] = mapa.pole(p.x, p.z), tam = h.veze.find((v) => v.s === s && v.r === q);
@@ -147,7 +152,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (stav === 'hra' && (vyber || vez || miri)) akce.zrus(); else akce.pauza(); } else if (e.code === 'KeyP') akce.pauza(); else if (e.code === 'KeyA') akce.atlas(); else if (e.code === 'KeyM') { zvuk.prepni(); if (stav === 'pauza') R.pauza(); } else if (stav !== 'hra') return;
   else if (c >= 1 && c <= TYPY.length) akce.vyber(TYPY[c - 1]); else if (e.code === 'Space') { e.preventDefault(); akce.vlna(); } else if (e.code === 'KeyF') akce.rychlost(); else if (e.code === 'KeyU') akce.vylepsi(); else if (e.code === 'KeyX') akce.prodej(); else if (e.code === 'KeyT') akce.mireni(); else if (e.code === 'KeyC') akce.cistit(); else for (const [id, T] of Object.entries(TRIKY)) if (e.code === 'Key' + T.klavesa) akce.trik(id);
 });
-addEventListener('resize', rozmer); document.addEventListener('visibilitychange', () => { if (document.hidden && stav === 'hra' && h.stav === 'vlna') akce.pauza(); });
+addEventListener('resize', rozmer); addEventListener('pagehide', ulozHru); document.addEventListener('visibilitychange', () => { if (document.hidden) ulozHru(); if (document.hidden && stav === 'hra' && h.stav === 'vlna') akce.pauza(); });
 
 // ---------- střely ----------
 const strelyM = Object.fromEntries(Object.entries({ peprenka: [new T.IcosahedronGeometry(0.11, 0), 0x2b2320], zmrzlina: [new T.IcosahedronGeometry(0.27, 1), 0xffb3d1], placacka: [new T.BoxGeometry(0.42, 0.42, 0.07), 0xe5484d], toustovac: [new T.BoxGeometry(0.62, 0.14, 0.62), 0xd99a4e], popkorn: [STRELY_NOVE.popkorn], med: [STRELY_NOVE.med] }).map(([k, [g, b]]) => { const m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ color: b ?? 0xffffff, vertexColors: b === undefined, flatShading: true, roughness: 0.7 }), 160); m.frustumCulled = false; m.castShadow = true; scena.add(m); return [k, m]; })), so = new T.Object3D();
@@ -161,7 +166,7 @@ function kresliStrely() {
 
 function udalosti() {
   for (const u of h.udalosti) switch (u.typ) {
-    case 'postaveno': { const m = postavVez(u.vez.typ); m.koren.position.set(u.vez.x, 0, u.vez.z); m.skoc(); scena.add(m.koren); modely.set(u.vez.id, m); efekty.kruh(u.vez.x, u.vez.z, 1.7, 0xffffff); efekty.dym(u.vez.x, 0.2, u.vez.z, 0xffffff, 6, 4); if (stav === 'hra') (zvuk[u.vez.typ] ?? zvuk.stavba)(); break; }
+    case 'postaveno': { const m = postavVez(u.vez.typ, u.vez.uroven, u.vez.volba); m.koren.position.set(u.vez.x, 0, u.vez.z); m.skoc(); scena.add(m.koren); modely.set(u.vez.id, m); efekty.kruh(u.vez.x, u.vez.z, 1.7, 0xffffff); efekty.dym(u.vez.x, 0.2, u.vez.z, 0xffffff, 6, 4); if (stav === 'hra') (zvuk[u.vez.typ] ?? zvuk.stavba)(); break; }
     case 'vylepseno': { const s = modely.get(u.vez.id); if (s) { scena.remove(s.koren); s.zahod(); } const m = postavVez(u.vez.typ, u.vez.uroven, u.vez.volba); m.koren.position.set(u.vez.x, 0, u.vez.z); m.skoc(); scena.add(m.koren); modely.set(u.vez.id, m); efekty.jiskry(u.vez.x, 0.8, u.vez.z, 0xffd23d, 22, 8); efekty.kruh(u.vez.x, u.vez.z, 2.1, 0xffc53d); zvuk.vylepseni(); break; }
     case 'prodano': { const s = modely.get(u.vez.id); if (s) { scena.remove(s.koren); s.zahod(); modely.delete(u.vez.id); } efekty.dym(u.vez.x, 0.5, u.vez.z, 0xffffff, 9, 4); cislo('+' + u.cena, u.vez.x, 1, u.vez.z, '#ffe08a'); zvuk.prodej(); break; }
     case 'vystrel': zvuk.vystrel(u.vez.typ); break;
@@ -179,9 +184,9 @@ function udalosti() {
     case 'utek': cislo('−' + u.kolik, u.x, 1.2, u.z, '#ff8a7a'); zvuk.utek(); break;
     case 'vraceno': cislo(t('vratil'), u.x, 1.9, u.z, '#9bf0b0'); efekty.jiskry(mapa.dort.x, 2.2, mapa.dort.z, 0x9bf0b0, 10, 5); zvuk.vraceno(); break;
     case 'vlna': { atlas.vlna(slozVlnu(u.cislo, mapa.def.vlny)); R.hlaska(`${t('vlna')} ${u.cislo}`); if (u.brzy) cislo('+' + u.brzy, mapa.dort.x, 3, mapa.dort.z, '#ffe08a'); break; }
-    case 'vlnaHotova': { const n = zapisRekord(0, u.cislo); nova ??= n; if (u.cislo !== h.cilVln) { R.hlaska(n ? `${t('novaMapa')}: ${t('mapa_' + n)}` : `${t('hotova')} +${u.bonus}`); if (n) zvuk.vyhra(); else zvuk.hotovo(); } break; }
+    case 'vlnaHotova': { const n = zapisRekord(0, u.cislo); nova ??= n; if (u.cislo !== h.cilVln) { R.hlaska(n ? `${t('novaMapa')}: ${t('mapa_' + n)}` : `${t('hotova')} +${u.bonus}`); if (n) zvuk.vyhra(); else zvuk.hotovo(); } ulozHru(); break; }
     case 'vyhra': stav = 'konec'; zapisRekord(u.hvezdy); R.konec(h, true, coDal()); zvuk.vyhra(); for (let i = 0; i < 6; i++) efekty.jiskry(mapa.dort.x + (Math.random() - 0.5) * 6, 3, mapa.dort.z + (Math.random() - 0.5) * 6, [0xffd23d, 0xff6b9a, 0x7fd4ff][i % 3], 24, 14); break;
-    case 'prohra': stav = 'konec'; zapisRekord(); R.konec(h, false, coDal()); zvuk.prohra(); break;
+    case 'prohra': stav = 'konec'; uloz('rozehrana', null); zapisRekord(); R.konec(h, false, coDal()); zvuk.prohra(); break;
     case 'sef': if (sefVlny === h.vlna) break; sefVlny = h.vlna; zpomaleni = 1.6; // ohlásí se jen první šéf vlny
     default: stavy.udalost(u); sefbar.udalost(u); treseni = Math.max(treseni, sef3d.udalost(u));
   }

@@ -1,5 +1,5 @@
 export default {
-  podtitul: 'Hmyz leze po stole a krade drobky. Braň poslední dort nádobím z kuchyně.', hrat: 'Prostřít stůl', pokracovat: 'Pokračovat', znovu: 'Znovu', menu: 'Menu', pauza: 'Pauza', dalsiHra: 'Hrát dál do nekonečna',
+  podtitul: 'Hmyz leze po stole a krade drobky. Braň poslední dort nádobím z kuchyně.', hrat: 'Prostřít stůl', pokracovat: 'Pokračovat', novaHra: 'Nová hra', uklada: 'Hra se ukládá po každé vlně. Klidně zavři okno a dohraj ji jindy.', znovu: 'Znovu', menu: 'Menu', pauza: 'Pauza', dalsiHra: 'Hrát dál do nekonečna',
   obtiznost: 'Obtížnost', lehka: 'Svačinka', stredni: 'Oslava', tezka: 'Hostina', rekord: 'Nejdál', vlna: 'Vlna', vlny: 'vln', pustit: 'Pustit vlnu', dalsi: 'Příště', brzy: 'Dřívější vlna',
   cukr: 'Cukr', drobky: 'Drobky na dortu', zvuk: 'Zvuk', rychlost: 'Rychlost', vylepsit: 'Vylepšit', prodat: 'Prodat', mireni: 'Míří na', prvni: 'první', posledni: 'posledního', silny: 'nejsilnějšího', blizky: 'nejbližšího', max: 'Nejvyšší úroveň',
   dmg: 'Síla', dosah: 'Dosah', zaSek: 'za sekundu', zabito: 'Zneškodněno', vyber: 'Vyber specialitu', hotova: 'Vlna odražena', vyhra: 'Dort je v bezpečí!', prohra: 'Zbyl jen talíř…', prohraP: 'Hmyz odnesl celý dort ve vlně', vyhraP: 'Přežil jsi všech 25 vln. Zachráněných drobků:', sef: 'Pozor, šéf!', vratil: 'Drobek zpátky!', kamSNim: 'Klepni na volné políčko',

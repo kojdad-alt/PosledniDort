@@ -1,5 +1,5 @@
 export default {
-  podtitul: 'Bugs are crossing the table and stealing crumbs. Defend the last cake with kitchenware.', hrat: 'Set the table', pokracovat: 'Resume', znovu: 'Restart', menu: 'Menu', pauza: 'Paused', dalsiHra: 'Keep going forever',
+  podtitul: 'Bugs are crossing the table and stealing crumbs. Defend the last cake with kitchenware.', hrat: 'Set the table', pokracovat: 'Resume', novaHra: 'New game', uklada: 'The game saves after every wave. Close the window and finish it later.', znovu: 'Restart', menu: 'Menu', pauza: 'Paused', dalsiHra: 'Keep going forever',
   obtiznost: 'Difficulty', lehka: 'Snack', stredni: 'Party', tezka: 'Feast', rekord: 'Best', vlna: 'Wave', vlny: 'waves', pustit: 'Send wave', dalsi: 'Next', brzy: 'Early wave',
   cukr: 'Sugar', drobky: 'Crumbs on the cake', zvuk: 'Sound', rychlost: 'Speed', vylepsit: 'Upgrade', prodat: 'Sell', mireni: 'Targets', prvni: 'first', posledni: 'last', silny: 'strongest', blizky: 'closest', max: 'Max level',
   dmg: 'Power', dosah: 'Range', zaSek: 'per second', zabito: 'Stopped', vyber: 'Choose a specialty', hotova: 'Wave cleared', vyhra: 'The cake is safe!', prohra: 'Only the plate is left…', prohraP: 'The bugs took the whole cake in wave', vyhraP: 'You survived all 25 waves. Crumbs saved:', sef: 'Watch out, boss!', vratil: 'Crumb recovered!', kamSNim: 'Tap a free square',
