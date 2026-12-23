@@ -16,7 +16,7 @@ import { RECEPTY } from '../data/kucharka.js';
 
 export const DT = 1 / 60;
 export const MIRENI = ['prvni', 'posledni', 'silny', 'blizky'];
-export const OBTIZNOST = { lehka: { hp: 0.78, cukr: 1.15 }, stredni: { hp: 1, cukr: 1 }, tezka: { hp: 1.28, cukr: 0.92 } };
+export const OBTIZNOST = { lehka: { hp: 0.78, cukr: 1.15 }, stredni: { hp: 1, cukr: 1 }, tezka: { hp: 1.18, cukr: 0.92 } };
 
 export function novaHra(mapa, { obtiznost = 'stredni', seminko = 1, cilVln = VLNY.length, vyzva = null, beh = 1, recepty = [], upravy = slozUpravy(recepty.map((id) => RECEPTY[id]?.upravy)) } = {}) {
   const O = OBTIZNOST[obtiznost], drobku = mapa.def.drobku + (upravy.drobku ?? 0);
