@@ -155,4 +155,9 @@ button:focus-visible { outline: 4px solid var(--zlata); outline-offset: 2px; }
 @media (max-width: 760px), (max-height: 480px) { .volby { gap: 4px 22px; } .volby > div { gap: 4px; } .radek { font-size: 14.5px; min-height: 42px; grid-template-columns: 64px 1fr; } .radek small { font-size: 12.5px; } .skupina button { padding: 0 3px; font-size: 13px !important; } .nastaveni .karta h2 { font-size: 26px; } .nastaveni .start { padding: 7px; font-size: 18px !important; } }
 @media (max-width: 560px) { .volby { grid-template-columns: 1fr; } }
 
+/* na výšku: menu má cedulky nahoře, číslo vlny je pod tlačítky, aby bylo vidět na cukr */
+:is(.maSefa, .maKartu) .oznameni { top: calc(118px + var(--hore)); }
+@media (max-width: 760px), (max-height: 480px) { :is(.maSefa, .maKartu) .oznameni { top: calc(88px + var(--hore)); } }
+@media (max-width: 560px) { :is(.maSefa, .maKartu) .oznameni { top: calc(142px + var(--hore)); } .cisloVlny { position: absolute; right: 0; top: calc(100% + 11px); height: 38px; } :is(.maSefa, .maKartu) .triky { top: calc(136px + var(--hore)); } :is(.maSefa, .maKartu) .cisloVlny { top: calc(100% + 81px); } .cedulky { top: calc(18px + var(--hore)); bottom: auto; left: 14px; right: 14px; grid-template-columns: repeat(3, 1fr); } .cedulky button { width: auto; } .cedulky em { right: -4px; } .obrazovka.menu .karta { max-height: calc(100dvh - 184px); } }
+
 @media (prefers-reduced-motion: reduce) { .skody i b, .vlnaBtn.ceka, .sefbar.hrozi, .uvitani img, .uvitani > div { animation: none; } }
