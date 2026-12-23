@@ -31,18 +31,18 @@ export function vytvorStavy(scena, kamera, efekty, zvuk) {
         if (mimo && v.mimoKym !== 'mura') for (let i = 0; i < 3 && nh < MAX * 3; i++) { const u = cas * 3.2 + i * 2.094; o.position.set(v.x + Math.cos(u) * 0.75, 2.5 + Math.sin(cas * 5 + i) * 0.08, v.z + Math.sin(u) * 0.75); o.quaternion.copy(kamera.quaternion); o.scale.setScalar(1.15); o.updateMatrix(); hvezdy.setMatrixAt(nh++, o.matrix); }
         if (mimo && v.mimoKym === 'mura' && Math.random() < dt * 9) efekty.dym(v.x, 1.4, v.z, 0x8d97a8, 1, 0.6);
       }
-      for (const e of h.hmyz) if (e.hryze && Math.random() < dt * 26) { const v = e.hryze.vez; efekty.kusy(e.x + (v.x - e.x) * 0.6, 0.5, e.z + (v.z - e.z) * 0.6, [0xe3b878, 0xb5713c, 0xf4e0b8], 2, 4); zvuk.hryzani(); }
+      for (const e of h.hmyz) if (e.hryze && Math.random() < dt * 26) { const v = e.hryze.vez; efekty.kusy(e.x + (v.x - e.x) * 0.6, 0.5, e.z + (v.z - e.z) * 0.6, [0xe3b878, 0xb5713c, 0xf4e0b8], 2, 4); zvuk.hryzani(e.x); }
       for (const e of h.hmyz) if (e.T.sef && e.stoji > 0.1) for (let i = 0; i < 4 && nh < MAX * 3; i++) { const u = cas * 4 + i * 1.571; o.position.set(e.x + Math.cos(u) * 1.2, (e.T.let ? 2.3 : 0) + 1.35 * e.T.vel, e.z + Math.sin(u) * 1.2); o.quaternion.copy(kamera.quaternion); o.scale.setScalar(1.9); o.updateMatrix(); hvezdy.setMatrixAt(nh++, o.matrix); }
       hotovo(sit, ns); hotovo(hvezdy, nh);
     },
     udalost(u) {
       const vpred = (d) => [u.x + Math.sin(u.smer) * d, u.z + Math.cos(u.smer) * d];
       switch (u.typ) {
-        case 'vyrazeno': if (u.kym !== 'mura') { efekty.dym(u.vez.x, 0.5, u.vez.z, 0xf4e0b8, 7, 4); efekty.kusy(u.vez.x, 0.7, u.vez.z, [0xe3b878, 0xb5713c], 10, 6); } zvuk.vyrazeno(); break;
-        case 'pavucina': for (let i = 0; i <= 9; i++) efekty.jiskry(u.x + (u.vez.x - u.x) * i / 9, 0.6 + Math.sin(i / 9 * Math.PI) * 1.1, u.z + (u.vez.z - u.z) * i / 9, 0xffffff, 1, 0.6); zvuk.pavucina(); break;
-        case 'ocisteno': efekty.kusy(u.vez.x, 1.2, u.vez.z, [0xffffff, 0xe3edf8], 16, 7); efekty.kruh(u.vez.x, u.vez.z, 2, 0xffffff); zvuk.ocisteno(); break;
-        case 'koule': { const [x, z] = vpred(1.35); efekty.kusy(x, 0.9, z, [0xc98f4a, 0xf0c27a], 2, 4); zvuk.zasah(); break; }
-        case 'kouleRozbita': { const [x, z] = vpred(1.35); efekty.kusy(x, 0.7, z, [0xc98f4a, 0xf0c27a, 0xd9486e, 0xfff6ea], 26, 8); efekty.kruh(x, z, 2, 0xf0c27a); zvuk.dopad(); break; }
+        case 'vyrazeno': if (u.kym !== 'mura') { efekty.dym(u.vez.x, 0.5, u.vez.z, 0xf4e0b8, 7, 4); efekty.kusy(u.vez.x, 0.7, u.vez.z, [0xe3b878, 0xb5713c], 10, 6); } zvuk.vyrazeno(u.vez.x); break;
+        case 'pavucina': for (let i = 0; i <= 9; i++) efekty.jiskry(u.x + (u.vez.x - u.x) * i / 9, 0.6 + Math.sin(i / 9 * Math.PI) * 1.1, u.z + (u.vez.z - u.z) * i / 9, 0xffffff, 1, 0.6); zvuk.pavucina(u.vez.x); break;
+        case 'ocisteno': efekty.kusy(u.vez.x, 1.2, u.vez.z, [0xffffff, 0xe3edf8], 16, 7); efekty.kruh(u.vez.x, u.vez.z, 2, 0xffffff); zvuk.ocisteno(u.vez.x); break;
+        case 'koule': { const [x, z] = vpred(1.35); efekty.kusy(x, 0.9, z, [0xc98f4a, 0xf0c27a], 2, 4); zvuk.zasah(x); break; }
+        case 'kouleRozbita': { const [x, z] = vpred(1.35); efekty.kusy(x, 0.7, z, [0xc98f4a, 0xf0c27a, 0xd9486e, 0xfff6ea], 26, 8); efekty.kruh(x, z, 2, 0xf0c27a); zvuk.dopad(x); break; }
         case 'laka': efekty.jiskry(u.x, 2.7, u.z, 0xffe08a, 6, 3); break;
       }
     },
