@@ -17,8 +17,8 @@ export const VEZE = {
   zmrzlina: {
     druh: 'kulka', na: 'vse', strela: 22, barva: 0xffb3d1,
     urovne: [
-      { cena: 100, dosah: 5.6, dmg: 5, rychlost: 1, plocha: 1.4, zpomal: { sila: 0.26, cas: 1.2 } },
-      { cena: 80, dosah: 6.2, dmg: 9, rychlost: 1.25, plocha: 1.7, zpomal: { sila: 0.38, cas: 1.6 } },
+      { cena: 100, dosah: 5.4, dmg: 5, rychlost: 1, plocha: 1.3, zpomal: { sila: 0.2, cas: 1.1 } },
+      { cena: 80, dosah: 6.2, dmg: 9, rychlost: 1.25, plocha: 1.7, zpomal: { sila: 0.34, cas: 1.5 } },
       { cena: 130, dosah: 6.8, dmg: 15, rychlost: 1.4, plocha: 2, zpomal: { sila: 0.5, cas: 2 } },
     ],
     volby: [
@@ -41,12 +41,12 @@ export const VEZE = {
   mixer: {
     druh: 'kolem', na: 'zem', barva: 0x7bd88f,
     urovne: [
-      { cena: 130, dosah: 3.3, dmg: 9, rychlost: 3.2 },
-      { cena: 120, dosah: 3.5, dmg: 15, rychlost: 3.6 },
-      { cena: 200, dosah: 3.8, dmg: 25, rychlost: 4 },
+      { cena: 130, dosah: 3.3, dmg: 8, rychlost: 3.2 },
+      { cena: 120, dosah: 3.5, dmg: 13.5, rychlost: 3.6 },
+      { cena: 200, dosah: 3.8, dmg: 23, rychlost: 4 },
     ],
     volby: [
-      { id: 'tornado', cena: 390, dosah: 4.8, dmg: 32, odhod: 1.1 },
+      { id: 'tornado', cena: 390, dosah: 4.8, dmg: 30, odhod: 0.8 },
       { id: 'cepele', cena: 370, dmg: 48, rychlost: 5, prubojnost: 1 },
     ],
   },
@@ -65,13 +65,13 @@ export const VEZE = {
   placacka: {
     druh: 'kulka', na: 'vzduch', strela: 48, barva: 0xe5484d,
     urovne: [
-      { cena: 90, dosah: 9.5, dmg: 22, rychlost: 1.6, plocha: 1.4 },
-      { cena: 80, dosah: 10.5, dmg: 38, rychlost: 1.8, plocha: 1.6 },
-      { cena: 140, dosah: 11.5, dmg: 62, rychlost: 2.1, plocha: 1.9 },
+      { cena: 90, dosah: 9.5, dmg: 28, rychlost: 1.6, plocha: 1.4 },
+      { cena: 80, dosah: 10.5, dmg: 48, rychlost: 1.8, plocha: 1.6 },
+      { cena: 140, dosah: 11.5, dmg: 79, rychlost: 2.1, plocha: 1.9 },
     ],
     volby: [
-      { id: 'elektro', cena: 300, dmg: 70, retez: 4 },
-      { id: 'obri', cena: 320, dmg: 170, rychlost: 1.4, plocha: 3.2 },
+      { id: 'elektro', cena: 300, dmg: 90, retez: 4 },
+      { id: 'obri', cena: 320, dmg: 216, rychlost: 1.4, plocha: 3.2 },
     ],
   },
   // salva se rozdělí mezi hmyz v dosahu, na jednoho letí nejvýš naJednoho kousků: na hejna výborné, na šéfa slabé

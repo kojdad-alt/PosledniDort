@@ -54,10 +54,10 @@ test('žebříček nekonečna drží deset nejlepších a jednu hru jen jednou',
 });
 
 test('recepty opravdu mění pravidla a bez nich je všechno při starém', () => {
-  const a = novaHra(mapa), b = novaHra(mapa, { recepty: VSE });
+  const predtim = structuredClone(VEZE), a = novaHra(mapa), b = novaHra(mapa, { recepty: VSE });
   assert.deepEqual(slozUpravy([]), {}); assert.equal(cenaVeze(a, 'peprenka'), VEZE.peprenka.urovne[0].cena); assert.equal(cenaVeze(b, 'peprenka'), 51);
   assert.equal(b.cukr, a.cukr + 30); assert.equal(b.drobku, 22);
-  assert.ok(vlastnostiVeze(b, 'mixer', 0).dmg > vlastnostiVeze(a, 'mixer', 0).dmg * 1.13); assert.equal(VEZE.zmrzlina.urovne[0].zpomal.cas, 1.2, 'data věží zůstanou netknutá');
+  assert.ok(vlastnostiVeze(b, 'mixer', 0).dmg > vlastnostiVeze(a, 'mixer', 0).dmg * 1.13); assert.deepEqual(VEZE, predtim, 'data věží zůstanou netknutá');
   const v = postav(b, 'zmrzlina', ...volne()), c = v.stalo; assert.equal(vykup(b, v), Math.floor(c * 0.8 + 1e-6)); prodej(b, v);
 });
 
