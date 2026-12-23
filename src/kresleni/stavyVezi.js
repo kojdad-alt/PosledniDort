@@ -32,6 +32,7 @@ export function vytvorStavy(scena, kamera, efekty, zvuk) {
         if (mimo && v.mimoKym === 'mura' && Math.random() < dt * 9) efekty.dym(v.x, 1.4, v.z, 0x8d97a8, 1, 0.6);
       }
       for (const e of h.hmyz) if (e.hryze && Math.random() < dt * 26) { const v = e.hryze.vez; efekty.kusy(e.x + (v.x - e.x) * 0.6, 0.5, e.z + (v.z - e.z) * 0.6, [0xe3b878, 0xb5713c, 0xf4e0b8], 2, 4); zvuk.hryzani(); }
+      for (const e of h.hmyz) if (e.T.sef && e.stoji > 0.1) for (let i = 0; i < 4 && nh < MAX * 3; i++) { const u = cas * 4 + i * 1.571; o.position.set(e.x + Math.cos(u) * 1.2, (e.T.let ? 2.3 : 0) + 1.35 * e.T.vel, e.z + Math.sin(u) * 1.2); o.quaternion.copy(kamera.quaternion); o.scale.setScalar(1.9); o.updateMatrix(); hvezdy.setMatrixAt(nh++, o.matrix); }
       hotovo(sit, ns); hotovo(hvezdy, nh);
     },
     udalost(u) {
