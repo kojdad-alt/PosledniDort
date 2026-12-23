@@ -6,6 +6,7 @@ import { odehraj } from '../src/jadro/robot.js';
 import { opravPostup, naucSe, zapomen, zapomenVse, volneHvezdy, jdeNaucit, jdeZapomenout, vyplat, hvezdyZaHru } from '../src/jadro/postup.js';
 import { zabal, rozbal } from '../src/jadro/ulozena.js';
 import { slozUpravy } from '../src/jadro/upravy.js';
+import { zapisNekonecno, MIST } from '../src/jadro/nekonecno.js';
 import { KUCHARKA, RECEPTY } from '../src/data/kucharka.js';
 import { VEZE } from '../src/data/veze.js';
 import { MAPY } from '../src/data/mapy.js';
@@ -40,6 +41,16 @@ test('hvězdy za hru se vyplatí jen jednou, i přes uložení', () => {
   const n = rozbal(novaHra(mapa, { obtiznost: 'tezka' }), JSON.parse(JSON.stringify(zabal(h)))); assert.equal(vyplat(p, n), 0);
   n.vlna = 30; assert.equal(vyplat(p, n), 1); n.vlna = 35; n.stav = 'konec'; assert.equal(hvezdyZaHru(n), 5, 'prohraná 35. vlna se nepočítá'); assert.equal(p.hvezdy, 5);
   const q = (vlna) => hvezdyZaHru({ ...novaHra(mapa), vlna, stav: 'konec' }); assert.deepEqual([5, 10, 11, 21, 25].map(q), [0, 0, 1, 2, 2]);
+});
+
+test('žebříček nekonečna drží deset nejlepších a jednu hru jen jednou', () => {
+  const p = opravPostup(null), hra = (beh, vlna, stav = 'stavba', zabito = 0) => { const h = novaHra(mapa, { beh }); Object.assign(h, { vlna, stav }); h.stat.zabito = zabito; return h; };
+  assert.equal(zapisNekonecno(p, hra(1, 25), 1), 0, 'ještě ne nekonečno'); assert.equal(zapisNekonecno(p, hra(1, 26, 'konec'), 1), 0, 'prohraná vlna se nepočítá');
+  assert.equal(zapisNekonecno(p, hra(1, 26), 1), 1); assert.equal(zapisNekonecno(p, hra(1, 30), 2), 1); assert.equal(p.nekonecno.length, 1);
+  assert.equal(zapisNekonecno(p, hra(2, 30, 'stavba', 50), 3), 1, 'při shodě rozhodne víc zneškodněných'); assert.equal(zapisNekonecno(p, hra(1, 34, 'konec'), 4), 1);
+  for (let i = 3; i < 20; i++) zapisNekonecno(p, hra(i, 25 + i), i); assert.equal(p.nekonecno.length, MIST); assert.equal(p.nekonecno[0].vlna, 44); assert.equal(zapisNekonecno(p, hra(99, 26), 99), 0);
+  assert.deepEqual(opravPostup(JSON.parse(JSON.stringify({ ...p, nekonecno: [...p.nekonecno, null, 'x', { vlna: 'moc' }] }))).nekonecno, p.nekonecno);
+  const d = JSON.parse(JSON.stringify(zabal(hra(77, 28)))); assert.equal(rozbal(novaHra(mapa), d).beh, 77);
 });
 
 test('recepty opravdu mění pravidla a bez nich je všechno při starém', () => {

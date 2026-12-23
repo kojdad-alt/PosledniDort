@@ -14,7 +14,7 @@ const cele = (x, jinak = 0) => Math.floor(cislo(x, jinak));
 
 export function zabal(h) {
   return {
-    v: VERZE, mapa: h.mapa.id, vyzva: h.vyzva, obtiznost: h.obtiznost, vlna: h.vlna, cukr: h.cukr, ztraceno: h.ztraceno, cas: h.cas, seminko: h.r.stav(), dalsiId: h.dalsiId, stat: { ...h.stat }, recepty: [...h.recepty], vyhrano: h.vyhrano, vyplaceno: h.vyplaceno,
+    v: VERZE, mapa: h.mapa.id, vyzva: h.vyzva, beh: h.beh, obtiznost: h.obtiznost, vlna: h.vlna, cukr: h.cukr, ztraceno: h.ztraceno, cas: h.cas, seminko: h.r.stav(), dalsiId: h.dalsiId, stat: { ...h.stat }, recepty: [...h.recepty], vyhrano: h.vyhrano, vyplaceno: h.vyplaceno,
     triky: { ...h.triky.ceka }, souhry: Object.fromEntries(Object.entries(h.souhry).map(([id, s]) => [id, s.kolik])),
     veze: h.veze.map((v) => ({ typ: v.typ, s: v.s, r: v.r, uroven: v.uroven, volba: v.volba, mireni: v.mireni, stalo: v.stalo, dmg: Math.round(v.dmg), zabito: v.zabito, pomoc: v.pomoc, nabito: v.nabito, zasoba: v.zasoba, vceli: v.vceli, mimo: v.mimo, sit: v.sit })),
   };
@@ -48,6 +48,6 @@ export function rozbal(h, d) {
   for (const id of Object.keys(SOUHRY)) if (cele(d.souhry?.[id])) h.souhry[id] = { kolik: cele(d.souhry[id]), kdy: -9 };
   h.dalsiId = Math.max(h.dalsiId, cele(d.dalsiId));
   for (const [typ, p] of Object.entries(d.stat?.prodane ?? {})) if (Object.hasOwn(VEZE, typ)) (h.stat.prodane ??= {})[typ] = { dmg: cislo(p?.dmg), zabito: cele(p?.zabito), kusu: cele(p?.kusu) };
-  Object.assign(h, { cukr: cele(d.cukr) + zpatky, vlna: cele(d.vlna), ztraceno, dort: h.drobku - ztraceno, vyhrano: Math.min(3, cele(d.vyhrano)), vyplaceno: cele(d.vyplaceno), cas: cislo(d.cas), r: nahoda(cele(d.seminko, 1)), stav: 'stavba' });
+  Object.assign(h, { cukr: cele(d.cukr) + zpatky, vlna: cele(d.vlna), ztraceno, dort: h.drobku - ztraceno, vyhrano: Math.min(3, cele(d.vyhrano)), vyplaceno: cele(d.vyplaceno), beh: cele(d.beh, 1), cas: cislo(d.cas), r: nahoda(cele(d.seminko, 1)), stav: 'stavba' });
   return h;
 }

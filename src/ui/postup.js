@@ -1,10 +1,11 @@
 // Obrazovky trvalého postupu: cedulky v menu a kuchařka. Všechno je nad hrou ve vlastních vrstvách, do karet z rozhrani.js nesahá.
-import { t, cisla } from '../texty.js';
+import { t, cisla, jazyk } from '../texty.js';
 import { KUCHARKA, RECEPTY } from '../data/kucharka.js';
 import { volneHvezdy, umi, odemceno, jdeNaucit, jdeZapomenout, naucSe, zapomen, zapomenVse } from '../jadro/postup.js';
 import { USPECHY } from '../data/uspechy.js';
 import { zapocti, pokrok, splnenych, noveUspechy } from '../jadro/uspechy.js';
 import { vyzvaDne, denZ, zapisVyzvu } from '../jadro/vyzva.js';
+import { zapisNekonecno } from '../jadro/nekonecno.js';
 import { vyzvaHtml, okolnostiHtml, textVyzvy, sdilej, datum } from './vyzva.js';
 import { IKONY } from './ikony.js';
 
@@ -70,13 +71,21 @@ export function vytvorPostup(koren, { postup: p, uloz, ikony, zvuk, atlas, vAtla
     const puvodni = tlacitko.dataset.text ??= tlacitko.textContent; tlacitko.textContent = t(co); zvuk.vraceno(); setTimeout(() => { tlacitko.textContent = puvodni; }, 1800);
   }
 
+  // ---------- nekonečno ----------
+  let posledniBeh = 0;
+  const kdy = (x) => new Date(x).toLocaleDateString(jazyk, { day: 'numeric', month: 'numeric', year: 'numeric' });
+  const nekonecno = () => otevri('nekonecno', () => `${hlava(t('nekonecno'), `<span class="stavHv">${IKONY.nekonecno}<small>${t('nekonecnoP')}</small></span>`)}
+    ${p.nekonecno.length ? `<div class="tabulka" tabindex="0"><table><thead><tr><th></th><th>${t('vlna')}</th><th>${t('zabito')}</th><th>${t('naStole')}</th><th>${t('obtiznost')}</th><th>${t('kdy')}</th></tr></thead><tbody>${p.nekonecno.map((x, i) => `<tr class="${x.beh === posledniBeh ? 'ted' : ''}"><td><span class="misto m${i + 1}">${i + 1}</span></td><td><b>${cisla(x.vlna)}</b></td><td>${cisla(x.zabito)}</td><td>${t('mapa_' + x.mapa)}</td><td>${t(x.obtiznost)}</td><td>${kdy(x.kdy)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="prazdno">${IKONY.nekonecno}<p>${t('nekonecnoNic')}</p></div>`}`, () => {});
+  /** Zapíše nekonečnou hru a po prohře vrátí řádek na závěrečnou kartu. */
+  function zapisHru(h) { const misto = zapisNekonecno(p, h, Date.now()); if (!misto) return ''; posledniBeh = h.beh; uloz(); return `<p class="zisk nek">${IKONY.nekonecno} ${misto === 1 ? t('nejdelsi') : `${misto}. ${t('nejdelsiN')}`}</p>`; }
+
   // ---------- cedulky v menu ----------
   const CEDULKY = [['kalendar', 'vyzva', vyzva, () => (p.vyzvy[dnes()]?.hvezdy ? '✓' : t('dnesni'))],
-    ['kniha', 'kucharka', kucharka, () => (Object.keys(RECEPTY).some((id) => jdeNaucit(p, id)) ? `${volneHvezdy(p)} ${HVEZDA}` : '')], ['medaile', 'uspechy', uspechy, () => (splnenych(p) ? `${splnenych(p)}/${USPECHY.length}` : '')], ['brouk', 'atlas', atlas, vAtlasu]];
+    ['kniha', 'kucharka', kucharka, () => (Object.keys(RECEPTY).some((id) => jdeNaucit(p, id)) ? `${volneHvezdy(p)} ${HVEZDA}` : '')], ['medaile', 'uspechy', uspechy, () => (splnenych(p) ? `${splnenych(p)}/${USPECHY.length}` : '')], ['nekonecno', 'nekonecno', nekonecno, () => (p.nekonecno.length ? `${t('vlna').toLowerCase()} ${p.nekonecno[0].vlna}` : '')], ['brouk', 'atlas', atlas, vAtlasu]];
   function cedulky() {
     const menu = koren.querySelector('.obrazovka.menu'); if (!menu) return; menu.querySelector('.cedulky')?.remove();
     const nav = el(`<nav class="cedulky">${CEDULKY.map(([ik, k, , odznak], i) => `<button class="smalt" data-i="${i}">${IKONY[ik]}<b>${t(k)}</b>${odznak() ? `<em>${odznak()}</em>` : ''}</button>`).join('')}</nav>`);
     nav.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); zvuk.start(); zvuk.klik(); CEDULKY[b.dataset.i][2](); }); menu.append(nav);
   }
-  return { cedulky, kucharka, uspechy, vyzva, udalosti, zavri, sdilejVyzvu: posli, okolnosti: (den) => (den ? okolnostiHtml(vyzvaDne(den)) : ''), zapisVyzvu(h) { zapisVyzvu(p, h); uloz(); }, /** Řádek „+3 hvězdy do kuchařky“ na závěrečnou kartu. */ zisk: (n) => (n ? `<p class="zisk">+${cisla(n)} ${HVEZDA} ${t('doKucharky')}</p>` : '') };
+  return { cedulky, kucharka, uspechy, vyzva, nekonecno, zapisHru, udalosti, zavri, sdilejVyzvu: posli, okolnosti: (den) => (den ? okolnostiHtml(vyzvaDne(den)) : ''), zapisVyzvu(h) { zapisVyzvu(p, h); uloz(); }, /** Řádek „+3 hvězdy do kuchařky“ na závěrečnou kartu. */ zisk: (n) => (n ? `<p class="zisk">+${cisla(n)} ${HVEZDA} ${t('doKucharky')}</p>` : '') };
 }
