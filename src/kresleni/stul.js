@@ -45,8 +45,8 @@ function dort(drobku) {
     const m = sit([...klin(1.85, 0.5, 1, 0xf0c27a), ...klin(1.86, 0.12, 1.31, 0xd9486e), ...klin(1.85, 0.42, 1.58, 0xf0c27a), ...klin(1.93, 0.24, 1.9, 0xfff6ea), [kou(0.2, 1), 0xfff6ea, Math.sin(u) * 1.5, 2.08, Math.cos(u) * 1.5], [kou(0.15, 1), 0xe02440, Math.sin(u) * 1.5, 2.26, Math.cos(u) * 1.5]], { side: T.DoubleSide });
     dily.push(m); g.add(m);
   }
-  let videt = N;
-  return { koren: g, nastav(d) { const n = Math.ceil((d / drobku) * N - 1e-6); if (n === videt) return; videt = n; dily.forEach((m, i) => { m.visible = i < n; }); }, krok(cas) { g.children[0].rotation.y = 0; g.scale.y = 1 + Math.sin(cas * 2) * 0.004; } };
+  let videt = N, skok = 1;
+  return { koren: g, nastav(d) { const n = Math.ceil((d / drobku) * N - 1e-6); if (n === videt) return; videt = n; dily.forEach((m, i) => { m.visible = i < n; }); }, skoc() { skok = 0; }, krok(cas, dt = 0) { skok = Math.min(1, skok + dt * 2.4); const p = skok < 1 ? Math.sin(skok * 11) * 0.13 * (1 - skok) : 0; g.scale.set(1 - p * 0.5, 1 + Math.sin(cas * 2) * 0.004 + p, 1 - p * 0.5); } };
 }
 
 /** Postaví stůl podle prostření mapy i s okolím a světlem. */

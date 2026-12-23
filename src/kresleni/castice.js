@@ -32,6 +32,8 @@ export function vytvorEfekty(scena) {
     plamen(x, y, z, smer, dosah, sirka, modry) { for (let i = 0; i < 3; i++) { const u = smer + R() * sirka, v = dosah * (2.6 + Math.random() * 0.8); svit.pust({ x: x + Math.sin(smer) * 0.8, y, z: z + Math.cos(smer) * 0.8, vx: Math.sin(u) * v, vy: 0.4 + R(), vz: Math.cos(u) * v, zije: 0.27, v0: 0.9, v1: 3.1, barva: modry ? [0x1f5cff, 0x4aa8ff, 0xc8f0ff][i] : [0xff4a12, 0xff8a1f, 0xffd84a][i] }); } },
     dym(x, y, z, barva, n = 5, s = 2) { for (let i = 0; i < n; i++) dym.pust({ x: x + R() * 0.5, y, z: z + R() * 0.5, vx: R() * s, vy: 0.8 + Math.random(), vz: R() * s, zije: 0.5 + Math.random() * 0.3, v0: 0.5, v1: 1.9, barva }); },
     kruh(x, z, r, barva) { kruh.pust({ x, y: 0.12, z, zije: 0.32, v0: r * 0.25, v1: r, ploche: true, barva }); },
+    /** Obláčky rozběhlé do kruhu, jako když něco dosedne na ubrus. */
+    prstenec(x, z, barva, n = 10, s = 4) { for (let i = 0; i < n; i++) { const u = (i / n) * 6.283 + Math.random() * 0.4; dym.pust({ x: x + Math.sin(u) * 0.7, y: 0.18, z: z + Math.cos(u) * 0.7, vx: Math.sin(u) * s, vy: 0.5, vz: Math.cos(u) * s, zije: 0.38 + Math.random() * 0.16, v0: 0.45, v1: 1.15, barva }); } },
     krok(dt) { for (const c of [kus, svit, dym, kruh]) c.krok(dt); },
   };
 }

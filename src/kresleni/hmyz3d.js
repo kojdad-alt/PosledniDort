@@ -37,6 +37,8 @@ const dilyKridla = (K, s) => K.dily ? K.dily(s) : [[new T.CircleGeometry(1, 10),
 const dilyNohou = (D, l) => D.nohyDily ? D.nohyDily(l) : nohy(...D.nohy, l);
 /** Koule, kterou tlačí hovnivál: uválená ze všeho, co na stole našel. */
 const dilyKoule = () => [[kou(0.6, 2), 0xc98f4a], ...Array.from({ length: 22 }, (_, i) => { const y = 1 - (i + 0.5) / 11, r = Math.sqrt(1 - y * y), u = i * 2.4; return [kou(0.13 + (i % 3) * 0.03, 0), [0xf0c27a, 0xb5713c, 0xfff6ea, 0xe0a95a, 0xd9486e, 0xf0c27a][i % 6], Math.cos(u) * r * 0.55, y * 0.55, Math.sin(u) * r * 0.55]; })];
+/** Ukradený kousek dortu: nese ho zloděj a letí s ním i záchrana. */
+export const drobekTvar = () => slij([[kv(0.5, 0.26, 0.4), 0xf7dfae], [kv(0.52, 0.09, 0.42), 0xd9486e, 0, 0.02, 0], [kv(0.52, 0.1, 0.42), 0xfff4e6, 0, 0.17, 0], [kou(0.1, 1), 0xe5484d, 0, 0.28, 0]]);
 
 export function vytvorHmyz(scena, kamera) {
   const o = new T.Object3D(), c = new T.Color(), d = {}, lak = lakBarvy({ roughness: 0.5 }), kridloM = new T.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.6, side: T.DoubleSide, roughness: 0.2, depthWrite: false }), malovaneM = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.8 });
@@ -46,7 +48,7 @@ export function vytvorHmyz(scena, kamera) {
     if (D.kridla) d[k].kridla = [-1, 1].map((s) => inst(slij(dilyKridla(D.kridla, s)), D.kridla.dily ? malovaneM : kridloM, false));
     c.set(0xffffff); for (const i of [d[k].telo, ...(d[k].nohy ?? [])]) for (let n = 0; n < MAX; n++) i.setColorAt(n, c);
   }
-  const drobek = inst(slij([[kv(0.5, 0.26, 0.4), 0xf7dfae], [kv(0.52, 0.09, 0.42), 0xd9486e, 0, 0.02, 0], [kv(0.52, 0.1, 0.42), 0xfff4e6, 0, 0.17, 0], [kou(0.1, 1), 0xe5484d, 0, 0.28, 0]]), lak);
+  const drobek = inst(drobekTvar(), lak);
   const koule = inst(slij(dilyKoule()), lak);
   const stit = inst(new T.IcosahedronGeometry(0.72, 1), new T.MeshBasicMaterial({ color: 0x7fd4ff, transparent: true, opacity: 0.2, depthWrite: false }), false), kostka = inst(new T.BoxGeometry(1.25, 1.05, 1.35), new T.MeshStandardMaterial({ color: 0xbfeaff, transparent: true, opacity: 0.5, roughness: 0.05 }), false);
   const lista = (b, r) => { const m = inst(new T.PlaneGeometry(1, 1).translate(0.5, 0, 0), new T.MeshBasicMaterial({ color: b, depthTest: false, transparent: true, toneMapped: false }), false); m.renderOrder = r; for (let n = 0; n < MAX; n++) m.setColorAt(n, c.set(0xffffff)); return m; }, pod = lista(0x14213a, 20), nad = lista(0xffffff, 21);
