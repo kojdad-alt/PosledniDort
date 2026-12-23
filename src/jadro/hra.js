@@ -113,7 +113,7 @@ function zabij(h, e, vez) {
   let o = Math.max(1, Math.round(e.T.odmena * odmena(e.vlna) * h.O.cukr * krat(h, 'odmena')));
   if (h.upravy.med) { h.stat.med += o * h.upravy.med; const cely = Math.floor(h.stat.med); h.stat.med -= cely; o += cely; } // pár procent z drobných by se zaokrouhlením ztratilo, proto se střádá
   h.cukr += o; h.stat.vydelano += o;
-  h.udalosti.push({ typ: 'smrt', druh: e.druh, x: e.x, z: e.z, let: !!e.T.let, odmena: o, sef: !!e.T.sef });
+  h.udalosti.push({ typ: 'smrt', druh: e.druh, vez: vez ? vez.typ : null, x: e.x, z: e.z, let: !!e.T.let, odmena: o, sef: !!e.T.sef });
   if (e.nese) { h.dort += e.nese; h.stat.vraceno += e.nese; h.udalosti.push({ typ: 'vraceno', x: e.x, z: e.z, kolik: e.nese }); }
   if (e.T.rozpad) { const [druh, n] = e.T.rozpad; for (let i = 0; i < n; i++) { const c = vypust(h, druh, e.cesta, e.vlna, Math.max(0, e.d + (i - 1) * 0.6)); c.zpet = false; } }
 }

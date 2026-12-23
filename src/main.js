@@ -169,6 +169,7 @@ function kresliStrely() {
 }
 
 function udalosti() {
+  if (stav === 'hra') P.udalosti(h);
   for (const u of h.udalosti) switch (u.typ) {
     case 'postaveno': { const m = postavVez(u.vez.typ, u.vez.uroven, u.vez.volba); m.koren.position.set(u.vez.x, 0, u.vez.z); m.skoc(); scena.add(m.koren); modely.set(u.vez.id, m); efekty.kruh(u.vez.x, u.vez.z, 1.7, 0xffffff); efekty.dym(u.vez.x, 0.2, u.vez.z, 0xffffff, 6, 4); if (stav === 'hra') (zvuk[u.vez.typ] ?? zvuk.stavba)(); break; }
     case 'vylepseno': { const s = modely.get(u.vez.id); if (s) { scena.remove(s.koren); s.zahod(); } const m = postavVez(u.vez.typ, u.vez.uroven, u.vez.volba); m.koren.position.set(u.vez.x, 0, u.vez.z); m.skoc(); scena.add(m.koren); modely.set(u.vez.id, m); efekty.jiskry(u.vez.x, 0.8, u.vez.z, 0xffd23d, 22, 8); efekty.kruh(u.vez.x, u.vez.z, 2.1, 0xffc53d); zvuk.vylepseni(); break; }
