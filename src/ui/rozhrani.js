@@ -59,7 +59,7 @@ export function vytvorRozhrani(koren, akce, ikony, zvuk, foto) {
 
   return {
     ukaz(a) { h.hidden = !a; dortByl = -1; vlnaKlic = ''; panel(null, null); }, popis, zavriObr, obrazovka, zahod() { zavriObr(); h.remove(); }, get otevrena() { return !!obr; }, potvrd: () => obr?.querySelector('.start')?.click(),
-    hlaska(x) { H.textContent = x; H.classList.remove('ukaz'); void H.offsetWidth; H.classList.add('ukaz'); }, nejde() { anim(C, 'zle'); }, nejdeTrik: T.nejde, objev(id) { zna.add(id); cedulka.ukaz(id); },
+    hlaska(x) { H.textContent = x; H.classList.remove('ukaz'); void H.offsetWidth; H.classList.add('ukaz'); }, nejde() { anim(C, 'zle'); }, nejdeTrik: T.nejde, objev(id) { zna.add(id); cedulka.ukaz(id); }, schovejObjev: cedulka.schovej,
     krok(g, vyb, v, rych, miri, odpocet = 0) {
       W.classList.toggle('sama', odpocet > 0); if (odpocet > 0) W.style.setProperty('--zbyva', odpocet.toFixed(3));
       T.krok(g, miri);

@@ -9,7 +9,7 @@ export const radaSouher = (typ, zna, ikony) => `<div class="souhry"><small>${t('
 export const popisSouhry = (id, typ, zna) => (zna.has(id) ? `<strong>${t('z_' + id)}</strong> · ${t('pz_' + id)}` : `${t('tajna')}: <strong>${jmeno(typ)} + ${jmeno(partak(id, typ))}</strong>`);
 
 export function vytvorCedulku(koren, ikony) {
-  const e = document.createElement('div'); e.className = 'objev smalt'; e.setAttribute('role', 'status'); koren.append(e); const fronta = []; let bezi = false;
-  const dalsi = () => { const id = fronta.shift(); if (!id) { bezi = false; e.classList.remove('ukaz'); return; } bezi = true; const [a, b] = SOUHRY[id].kdo; e.innerHTML = `<span><img src="${ikony[a]}" alt=""><b>+</b><img src="${ikony[b]}" alt=""></span><div><small>${t('objev')}</small><strong>${t('z_' + id)}</strong><p>${t('pz_' + id)}</p></div>`; e.classList.add('ukaz'); setTimeout(dalsi, 4600); };
-  return { ukaz(id) { fronta.push(id); if (!bezi) dalsi(); } };
+  const e = document.createElement('div'); e.className = 'objev smalt'; e.setAttribute('role', 'status'); koren.append(e); const fronta = []; let bezi = 0;
+  const dalsi = () => { const id = fronta.shift(); if (!id) { bezi = 0; e.classList.remove('ukaz'); return; } const [a, b] = SOUHRY[id].kdo; e.innerHTML = `<span><img src="${ikony[a]}" alt=""><b>+</b><img src="${ikony[b]}" alt=""></span><div><small>${t('objev')}</small><strong>${t('z_' + id)}</strong><p>${t('pz_' + id)}</p></div>`; e.classList.add('ukaz'); bezi = setTimeout(dalsi, 4600); };
+  return { ukaz(id) { fronta.push(id); if (!bezi) dalsi(); }, schovej() { clearTimeout(bezi); fronta.length = 0; dalsi(); } };
 }
