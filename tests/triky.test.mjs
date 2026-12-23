@@ -29,12 +29,12 @@ test('váleček mimo cestu nejde, vedle cesty se přichytí', () => {
 });
 
 test('mléko zpomalí jen to, co leze', () => {
-  const h = hra(4, 5); for (const e of h.hmyz) { h.triky.ceka.mleko = 0; pouzijTrik(h, 'mleko', e.x, e.z); } krok(h);
+  const h = hra(5, 6); for (const e of h.hmyz) { h.triky.ceka.mleko = 0; pouzijTrik(h, 'mleko', e.x, e.z); } krok(h);
   assert.ok(h.hmyz.some((e) => e.T.let) && h.hmyz.some((e) => !e.T.let)); for (const e of h.hmyz) assert.equal(e.zpomal > 0, !e.T.let, e.druh);
 });
 
 test('vařečka zasáhne až po nápřahu, i ve vzduchu, a omráčí', () => {
-  const h = hra(4, 5), m = h.hmyz.find((e) => e.T.let), hp = m.hp; assert.ok(pouzijTrik(h, 'varecka', m.x, m.z)); krok(h); assert.equal(m.hp, hp);
+  const h = hra(5, 6), m = h.hmyz.find((e) => e.T.let), hp = m.hp; assert.ok(pouzijTrik(h, 'varecka', m.x, m.z)); krok(h); assert.equal(m.hp, hp);
   dal(h, 0.4); assert.ok(m.hp < hp);
 });
 

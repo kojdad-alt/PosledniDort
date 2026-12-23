@@ -5,7 +5,7 @@ import { novaHra, postav, vylepsi, prodej, pustVlnu, krok, muzuStavet, hvezdy, v
 import { odehraj } from '../src/jadro/robot.js';
 import { MAPY } from '../src/data/mapy.js';
 import { VEZE, vlastnosti } from '../src/data/veze.js';
-import { VLNY, slozVlnu } from '../src/jadro/vlny.js';
+import { VLNY, slozVlnu, sila } from '../src/jadro/vlny.js';
 import { HMYZ } from '../src/data/hmyz.js';
 
 const mapa = vytvorMapu(MAPY[0]);
@@ -141,3 +141,13 @@ test('robot přežije na lehkou prvních 12 vln s aspoň dvěma hvězdami', () =
   const h = odehraj(novaHra(mapa, { obtiznost: 'lehka' }), 0.8, 12); assert.notEqual(h.stav, 'konec'); assert.ok(hvezdy(h) >= 2, `ztráta ${h.ztraceno}`);
 });
 test('ručně psaných vln je 25', () => assert.equal(VLNY.length, 25));
+test('vlny mají rytmus: šéf končí pětku, po něm je oddech a nových druhů nechodí víc naráz', () => {
+  const vydrz = (v) => VLNY[v - 1].reduce((a, [d, n]) => a + n * (HMYZ[d].hp + (HMYZ[d].stit ?? 0) + (HMYZ[d].koule?.hp ?? 0)), 0) * sila(v), potkal = new Set();
+  for (let v = 1; v <= 25; v++) {
+    const druhy = new Set(VLNY[v - 1].map(([d]) => d)), sef = [...druhy].some((d) => HMYZ[d].sef), nove = [...druhy].filter((d) => !potkal.has(d)); nove.forEach((d) => potkal.add(d));
+    assert.equal(sef, v >= 10 && v % 5 === 0, `šéf ve vlně ${v}`); assert.ok(nove.length <= 1, `vlna ${v} přináší naráz ${nove}`);
+    if ([11, 16, 21].includes(v)) assert.ok(vydrz(v) < vydrz(v - 1), `po šéfovi není ve vlně ${v} oddech`);
+  }
+  assert.equal(potkal.size, Object.keys(HMYZ).length - 1, 'na všechny druhy (kromě článku) dojde'); assert.ok(vydrz(1) < 200 && vydrz(5) > vydrz(4));
+});
+test('na lehkou projde robot začátkem bez ztráty', () => { for (const s of [1, 2]) { const h = odehraj(novaHra(mapa, { obtiznost: 'lehka', seminko: s }), 0.3, 7, s); assert.ok(h.ztraceno <= 1, `ztráta ${h.ztraceno}`); } });

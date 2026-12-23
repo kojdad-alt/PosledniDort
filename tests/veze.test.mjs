@@ -47,7 +47,7 @@ test('včely z úlu bodají i mouchy, vosk rozpustí krunýř', () => {
 });
 
 test('popkorn rozdělí salvu mezi víc hmyzu a na jednoho nepošle všechno', () => {
-  const h = bohata(), v = postav(h, 'popkorn', 8, 6); pustVlnu(h); let nej = 0, sam = Infinity;
+  const h = bohata(), v = postav(h, 'popkorn', 8, 6); h.vlna = 4; pustVlnu(h); let nej = 0, sam = Infinity;
   for (let i = 0; i < 60 * 20; i++) { const pred = h.strely.length; krok(h); const nove = h.strely.slice(pred).filter((s) => s.t < 0.02); if (nove.length > 1) { const c = new Set(nove.map((s) => s.cil.id)); nej = Math.max(nej, c.size); if (c.size === 1) sam = nove.length; } }
   assert.ok(nej >= 3, `nejvíc cílů najednou ${nej}`); assert.ok(sam <= v.v.naJednoho + 1, `na jednoho ${sam}`); assert.ok(v.zabito > 0);
 });
