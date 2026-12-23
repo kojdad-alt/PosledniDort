@@ -45,5 +45,6 @@ export default {
   a_srsen: 'Rushes to the cake in sudden dashes. When hurt she calls flies for help.', r_srsen: 'Ice cream ruins her dash. Keep Swatters close to the cake.', a_kralovna: 'Lays eggs on the way. Ants crawl out, later fleas.', r_kralovna: 'Leave the brood to Blenders and Torches and set the rest to target the strongest.',
   a_general: 'Drives on every bug around him. At first he only rolls over, drops his shell and starts running.', r_general: 'Save strong towers near the cake for his second life. Without the shell even pepper hurts.',
   u_rohac: 'His stomp silences every tower around him.', u_srsen: 'Attacks in sudden dashes. Slow her down and she will not get far.', u_kralovna: 'Lays eggs along the way, and ants crawl out of them.', u_general: 'Drives the others on. And one defeat will not stop him.',
+  b_odrazena: 'cleared', b_zabito: 'stopped', b_ztraceno: 'crumbs lost', b_vraceno: 'crumbs returned', b_netknuty: 'cake untouched',
   s_dupnuti: 'About to stomp!', s_nalet: 'About to dash!', s_snuska: 'Laying eggs!', s_rozkaz: 'About to give orders!', preruseno: 'Interrupted!', zuri: 'Now it is serious!', padl: 'Is it over?', ozil: 'Not done yet!',
 };

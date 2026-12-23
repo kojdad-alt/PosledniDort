@@ -45,5 +45,6 @@ export default {
   a_srsen: 'Letí k dortu prudkými nálety. Zraněná si na pomoc volá mouchy.', r_srsen: 'Zmrzlina jí nálet zkazí. Plácačky dej blízko dortu.', a_kralovna: 'Cestou klade vajíčka. Lezou z nich mravenci a později blechy.', r_kralovna: 'Potomky nech mixéru a hořáku, ostatní věže ať míří na nejsilnějšího.',
   a_general: 'Popohání hmyz kolem sebe. Napoprvé se jen převalí na záda, odhodí krunýř a rozběhne se.', r_general: 'Nech si silné věže u dortu na jeho druhý život. Bez krunýře ho bolí i pepř.',
   u_rohac: 'Dupne a věže kolem něj na chvíli ztichnou.', u_srsen: 'Vyráží prudkými nálety. Zpomalená daleko nedoletí.', u_kralovna: 'Cestou klade vajíčka a z nich lezou mravenci.', u_general: 'Popohání ostatní. A jednou ranou to nekončí.',
+  b_odrazena: 'odražena', b_zabito: 'zneškodněno', b_ztraceno: 'ztracené drobky', b_vraceno: 'vrácené drobky', b_netknuty: 'dort netknutý',
   s_dupnuti: 'Chystá se dupnout!', s_nalet: 'Chystá nálet!', s_snuska: 'Klade vajíčka!', s_rozkaz: 'Chystá se zavelet!', preruseno: 'Přerušeno!', zuri: 'Teď to bere vážně!', padl: 'Že by konec?', ozil: 'Ještě nekončí!',
 };
