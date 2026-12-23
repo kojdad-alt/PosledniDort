@@ -9,6 +9,7 @@ import { sPosilou } from '../jadro/posily.js';
 import { radky, zive, posileno } from './hodnoty.js';
 import { vytvorTlacitkaTriku } from './triky.js';
 import { radaSouher, popisSouhry, vytvorCedulku } from './souhry.js';
+import { souhrnHtml } from './souhrn.js';
 
 export const CUKR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 1 8 4v10l-8 4-8-4V5z" fill="#fff" stroke="#8ea6c8" stroke-width="1.6" stroke-linejoin="round"/><path d="m2 5 8 4 8-4M10 9v10" fill="none" stroke="#8ea6c8" stroke-width="1.6"/></svg>';
 const DORT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 21 7v12H2z" fill="#f0c27a"/><path d="M2 15h19v2H2z" fill="#d9486e"/><path d="M2 12C5 5 14 3 21 7v3L2 14z" fill="#fff"/><path d="M2 12C5 5 14 3 21 7v12H2z" fill="none" stroke="#1f4e8c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="5" r="2.6" fill="#e02440" stroke="#1f4e8c" stroke-width="1.2"/></svg>';
@@ -72,8 +73,8 @@ export function vytvorRozhrani(koren, akce, ikony, zvuk, foto) {
     pauza() { obrazovka(`<h2>${t('pauza')}</h2>${start('pauza', t('pokracovat'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}<button class="btn" data-a="zvuk"><span>${t('zvuk')}</span><span>${zvuk.ticho ? '✕' : '✓'}</span></button>${atlasBtn()}<p class="male">${t('uklada')}</p><p class="male">${t('napoveda')}</p>`); },
     /** dalsi = id další odemčené mapy, nova = id mapy odemčené právě teď */
     konec(g, vyhra, { dalsi = null, nova = null } = {}) {
-      const mapa = dalsi ? `${t('dalsiMapa')}: ${t('mapa_' + dalsi)}` : '', odemklo = nova ? `<p class="nova">${t('novaMapa')}: <b>${t('mapa_' + nova)}</b></p>` : '';
-      obrazovka(vyhra ? `<h2>${t('vyhra')}</h2><div class="hvezdy">${'★'.repeat(hvezdy(g))}<i>${'★'.repeat(3 - hvezdy(g))}</i></div><p>${t('vyhraP')} <b>${g.drobku - g.ztraceno}/${g.drobku}</b></p>${odemklo}${dalsi ? start('dalsiMapa', mapa) + `<button class="btn stred" data-a="dal">${t('dalsiHra')}</button>` : start('dal', t('dalsiHra'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}` : `<h2>${t('prohra')}</h2><p>${t('prohraP')} <b>${g.vlna}</b>.</p><p class="male">${t('zabito')}: ${g.stat.zabito}</p>${odemklo}${start('znovu', t('znovu'))}${dalsi ? druhe(['dalsiMapa', mapa], ['menu', t('menu')]) : druhe(['menu', t('menu')])}`);
+      const mapa = dalsi ? `${t('dalsiMapa')}: ${t('mapa_' + dalsi)}` : '', odemklo = nova ? `<p class="nova">${t('novaMapa')}: <b>${t('mapa_' + nova)}</b></p>` : '', s = souhrnHtml(g, ikony);
+      obrazovka(`<div class="zaver">${vyhra ? `<h2>${t('vyhra')}</h2><div class="hvezdy">${'★'.repeat(hvezdy(g))}<i>${'★'.repeat(3 - hvezdy(g))}</i></div><p>${t('vyhraP')} <b>${g.drobku - g.ztraceno}/${g.drobku}</b></p>${odemklo}${dalsi ? start('dalsiMapa', mapa) + `<button class="btn stred" data-a="dal">${t('dalsiHra')}</button>` : start('dal', t('dalsiHra'))}${druhe(['znovu', t('znovu')], ['menu', t('menu')])}` : `<h2>${t('prohra')}</h2><p>${t('prohraP')} <b>${g.vlna}</b>.</p>${odemklo}${start('znovu', t('znovu'))}${dalsi ? druhe(['dalsiMapa', mapa], ['menu', t('menu')]) : druhe(['menu', t('menu')])}`}</div>${s}`, s ? 'siroka' : '');
     },
     MIRENI,
   };

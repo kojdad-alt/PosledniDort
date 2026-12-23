@@ -46,7 +46,7 @@ export function vylepsi(h, v, volba = null) {
 export const vykup = (v) => Math.floor(v.stalo * 0.7);
 export function prodej(h, v) {
   const i = h.veze.indexOf(v); if (i < 0) return 0;
-  h.veze.splice(i, 1); prepoctiPosily(h); const c = vykup(v); h.cukr += c; h.udalosti.push({ typ: 'prodano', vez: v, cena: c }); return c;
+  h.veze.splice(i, 1); prepoctiPosily(h); const c = vykup(v), p = (h.stat.prodane ??= {})[v.typ] ??= { dmg: 0, zabito: 0, kusu: 0 }; p.dmg += v.dmg + v.pomoc; p.zabito += v.zabito; p.kusu++; h.cukr += c; h.udalosti.push({ typ: 'prodano', vez: v, cena: c }); return c;
 }
 
 // ---------- vlny ----------
