@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { vytvorMapu } from '../src/jadro/mapa.js';
-import { novaHra, krok, postav, vylepsi } from '../src/jadro/hra.js';
+import { novaHra, postav, vylepsi } from '../src/jadro/hra.js';
 import { odehraj } from '../src/jadro/robot.js';
 import { zabal, rozbal, nahled, VERZE } from '../src/jadro/ulozena.js';
 import { MAPY } from '../src/data/mapy.js';
@@ -31,7 +31,7 @@ test('uloží se i nové věže: sklenice na cestě s dávkami, lednička s posi
 
 test('náhled pozná použitelnou uloženou hru a odmítne rozbitou', () => {
   const h = odehraj(novaHra(mapa), 0.8, 3), d = pres(h);
-  assert.deepEqual(nahled(d, MAPY), { mapa: mapa.id, obtiznost: 'stredni', vlna: 3 });
+  assert.deepEqual(nahled(d, MAPY), { mapa: mapa.id, obtiznost: 'stredni', vlna: 3, recepty: [] });
   for (const zle of [null, undefined, 5, 'x', [], {}, { ...d, v: VERZE + 1 }, { ...d, mapa: 'neni' }, { ...d, obtiznost: 'toString' }, { ...d, vlna: 0 }, { ...d, vlna: 'a' }, { ...d, veze: null }]) assert.equal(nahled(zle, MAPY), null);
 });
 

@@ -1,6 +1,6 @@
 // Robot, který hru hraje sám. Slouží k ladění obtížnosti a testům, hráče nahrazovat nemá. um 0..1 = jak dobře volí.
-import { VEZE, cenaVylepseni } from '../data/veze.js';
-import { postav, vylepsi, pustVlnu, krok, muzuStavet, kamStoji, ocisti } from './hra.js';
+import { VEZE } from '../data/veze.js';
+import { postav, vylepsi, pustVlnu, krok, muzuStavet, cenaVeze, cenaDalsi, kamStoji, ocisti } from './hra.js';
 import { slozVlnu } from './vlny.js';
 import { HMYZ } from '../data/hmyz.js';
 import { nahoda } from './matika.js';
@@ -43,10 +43,10 @@ export function tahRobota(b, h) {
     const kandidati = h.veze.filter((v) => v.uroven < 3).sort((a, c) => a.uroven - c.uroven || c.dmg - a.dmg);
     if (zem.length >= 4 + h.vlna * 0.45 && kandidati.length) {
       const v = kandidati[0], volba = v.uroven === 2 ? VEZE[v.typ].volby[(b.r() * 2) | 0].id : null;
-      if (h.cukr >= cenaVylepseni(v.typ, v.uroven, volba)) { vylepsi(h, v, volba); continue; }
+      if (h.cukr >= cenaDalsi(h, v, volba)) { vylepsi(h, v, volba); continue; }
       return;
     }
-    if (h.cukr < VEZE[typ].urovne[0].cena) return;
+    if (h.cukr < cenaVeze(h, typ)) return;
     let nej = null, nejS = -1; const V = VEZE[typ], dosah = V.urovne[0].dosah;
     for (let r = 0; r < h.mapa.H; r++) for (let s = 0; s < h.mapa.W; s++) { if (!muzuStavet(h, typ, s, r)) continue; const p = kamStoji(h, typ, s, r), sk = hodnotaMista(h, typ, p, dosah) * (1 - (1 - b.um) * b.r()); if (sk > nejS) { nejS = sk; nej = [s, r]; } }
     if (!nej || !postav(h, typ, ...nej)) return;

@@ -11,49 +11,63 @@ import { pocatek, krokSchopnosti, krokVeze, mimoProvoz, kryt, zasahKoule } from 
 import { pocatekSefa, krokSefa, ozivni } from './sefove.js';
 export { mimoProvoz, ocisti } from './schopnosti.js';
 export { napor, schopnostSefa } from './sefove.js';
+import { slozUpravy, krat, navic } from './upravy.js';
+import { RECEPTY } from '../data/kucharka.js';
 
 export const DT = 1 / 60;
 export const MIRENI = ['prvni', 'posledni', 'silny', 'blizky'];
 export const OBTIZNOST = { lehka: { hp: 0.78, cukr: 1.15 }, stredni: { hp: 1, cukr: 1 }, tezka: { hp: 1.28, cukr: 0.92 } };
 
-export function novaHra(mapa, { obtiznost = 'stredni', seminko = 1 } = {}) {
-  const O = OBTIZNOST[obtiznost];
+export function novaHra(mapa, { obtiznost = 'stredni', seminko = 1, recepty = [], upravy = slozUpravy(recepty.map((id) => RECEPTY[id]?.upravy)) } = {}) {
+  const O = OBTIZNOST[obtiznost], drobku = mapa.def.drobku + (upravy.drobku ?? 0);
   return {
-    mapa, obtiznost, O, r: nahoda(seminko), cas: 0, cukr: Math.round(mapa.def.cukr * O.cukr), vlna: 0, cilVln: VLNY.length, stav: 'stavba',
-    dort: mapa.def.drobku, drobku: mapa.def.drobku, ztraceno: 0, veze: [], hmyz: [], strely: [], fronta: [], doVlny: 0, dalsiId: 1, udalosti: [], triky: noveTriky(), souhry: {}, stat: { zabito: 0, vydelano: 0, vraceno: 0 },
+    mapa, obtiznost, O, recepty, upravy, r: nahoda(seminko), cas: 0, cukr: Math.round(mapa.def.cukr * O.cukr * (upravy.zacatek ?? 1)) + (upravy.cukr ?? 0), vlna: 0, cilVln: VLNY.length, stav: 'stavba',
+    dort: drobku, drobku, ztraceno: 0, vyhrano: 0, vyplaceno: 0, veze: [], hmyz: [], strely: [], fronta: [], doVlny: 0, dalsiId: 1, udalosti: [], triky: noveTriky(), souhry: {}, stat: { zabito: 0, vydelano: 0, vraceno: 0, med: 0 },
   };
 }
 
 // ---------- stavění ----------
+export const cenaVeze = (h, typ) => Math.round(VEZE[typ].urovne[0].cena * krat(h, 'cena', typ));
+export const cenaDalsi = (h, v, volba) => Math.round(cenaVylepseni(v.typ, v.uroven, volba) * krat(h, 'cena', v.typ) * krat(h, 'vylepseni'));
+/** Vlastnosti věže i s tím, co na nich mění kuchařka nebo výzva. */
+export function vlastnostiVeze(h, typ, uroven, volba) {
+  const v = vlastnosti(typ, uroven, volba), d = krat(h, 'dmg', typ);
+  v.dmg *= d; v.dosah *= krat(h, 'dosah', typ); v.rychlost *= krat(h, 'tempo', typ);
+  if (v.vcely && d !== 1) v.vcely = { ...v.vcely, dmg: v.vcely.dmg * d };
+  if (v.horeni && d !== 1) v.horeni = { ...v.horeni, dps: v.horeni.dps * d };
+  if (v.zpomal && h.upravy.zpomalCas) v.zpomal = { ...v.zpomal, cas: v.zpomal.cas * h.upravy.zpomalCas };
+  return v;
+}
+export const povolena = (h, typ) => !h.upravy.veze || h.upravy.veze.includes(typ);
 /** Věže patří na volná políčka, pasti na cestu. */
-export const mistoPro = (h, typ, s, r) => (VEZE[typ].cesta ? h.mapa.naCeste(s, r) : h.mapa.volne(s, r));
+export const mistoPro = (h, typ, s, r) => povolena(h, typ) && (VEZE[typ].cesta ? h.mapa.naCeste(s, r) : h.mapa.volne(s, r));
 export const kamStoji = (h, typ, s, r) => { const p = h.mapa.stred(s, r); return VEZE[typ].cesta ? h.mapa.naCestu(p.x, p.z) : { ...p, smer: Math.PI }; };
-export const muzuStavet = (h, typ, s, r) => mistoPro(h, typ, s, r) && h.cukr >= VEZE[typ].urovne[0].cena && !h.veze.some((v) => v.s === s && v.r === r);
+export const muzuStavet = (h, typ, s, r) => mistoPro(h, typ, s, r) && h.cukr >= cenaVeze(h, typ) && !h.veze.some((v) => v.s === s && v.r === r);
 export function postav(h, typ, s, r) {
   if (h.stav === 'konec' || !muzuStavet(h, typ, s, r)) return null;
-  const cena = VEZE[typ].urovne[0].cena, p = kamStoji(h, typ, s, r);
-  const v = { id: h.dalsiId++, typ, s, r, x: p.x, z: p.z, uroven: 0, volba: null, v: vlastnosti(typ, 0), nabito: 0, smer: p.smer, cil: 0, mireni: 'prvni', stalo: cena, dmg: 0, zabito: 0, vystrel: 9, posila: null, pomoc: 0, zasoba: VEZE[typ].urovne[0].zasoba ?? 0, vceli: 0, mimo: 0, mimoKym: '', sit: 0 };
+  const cena = cenaVeze(h, typ), p = kamStoji(h, typ, s, r);
+  const v = { id: h.dalsiId++, typ, s, r, x: p.x, z: p.z, uroven: 0, volba: null, v: vlastnostiVeze(h, typ, 0), nabito: 0, smer: p.smer, cil: 0, mireni: 'prvni', stalo: cena, dmg: 0, zabito: 0, vystrel: 9, posila: null, pomoc: 0, zasoba: VEZE[typ].urovne[0].zasoba ?? 0, vceli: 0, mimo: 0, mimoKym: '', sit: 0 };
   h.cukr -= cena; h.veze.push(v); prepoctiPosily(h); h.udalosti.push({ typ: 'postaveno', vez: v });
   return v;
 }
 export function vylepsi(h, v, volba = null) {
-  const cena = cenaVylepseni(v.typ, v.uroven, volba);
+  const cena = cenaDalsi(h, v, volba);
   if (h.stav === 'konec' || h.cukr < cena) return false;
   h.cukr -= cena; v.stalo += cena; v.uroven++; v.volba = v.uroven === 3 ? volba : null; prepoctiPosily(h);
   h.udalosti.push({ typ: 'vylepseno', vez: v });
   return true;
 }
-export const vykup = (v) => Math.floor(v.stalo * 0.7);
+export const vykup = (h, v) => Math.floor(v.stalo * (0.7 + navic(h, 'vykup')) + 1e-6);
 export function prodej(h, v) {
   const i = h.veze.indexOf(v); if (i < 0) return 0;
-  h.veze.splice(i, 1); prepoctiPosily(h); const c = vykup(v), p = (h.stat.prodane ??= {})[v.typ] ??= { dmg: 0, zabito: 0, kusu: 0 }; p.dmg += v.dmg + v.pomoc; p.zabito += v.zabito; p.kusu++; h.cukr += c; h.udalosti.push({ typ: 'prodano', vez: v, cena: c }); return c;
+  h.veze.splice(i, 1); prepoctiPosily(h); const c = vykup(h, v), p = (h.stat.prodane ??= {})[v.typ] ??= { dmg: 0, zabito: 0, kusu: 0 }; p.dmg += v.dmg + v.pomoc; p.zabito += v.zabito; p.kusu++; h.cukr += c; h.udalosti.push({ typ: 'prodano', vez: v, cena: c }); return c;
 }
 
 // ---------- vlny ----------
 /** Spustí další vlnu. Kdo ji pustí dřív, než dolezla předchozí, dostane cukr navíc. */
 export function pustVlnu(h) {
   if (h.stav === 'konec' || h.fronta.length) return false;
-  const brzy = h.hmyz.length > 0 ? Math.min(60, 10 + h.vlna * 2) : 0;
+  const brzy = h.hmyz.length > 0 ? Math.round(Math.min(60, 10 + h.vlna * 2) * krat(h, 'brzy')) : 0;
   if (brzy) { h.cukr += brzy; }
   h.vlna++; h.stav = 'vlna';
   const n = h.mapa.cesty.length;
@@ -64,8 +78,8 @@ export function pustVlnu(h) {
 }
 /** Pustí na stůl jeden kus hmyzu, d = kolik už má z cesty za sebou. */
 export function vypust(h, druh, cesta, vlna, d = 0) {
-  const T = HMYZ[druh], m = sila(vlna) * h.O.hp * (h.mapa.def.odolnost ?? 1), hp = T.hp * m;
-  const e = { id: h.dalsiId++, druh, T, cesta, vlna, d, x: 0, z: 0, smer: 0, hp, max: hp, stit: (T.stit ?? 0) * m, stitMax: (T.stit ?? 0) * m, zpomal: 0, zpomalCas: 0, zmraz: 0, hori: 0, horiCas: 0, horiOd: 0, zran: 1, zranCas: 0, lep: 0, lepil: 0, medCas: 0, mekky: 0, mokry: 0, ...stavSouhry(), nese: 0, zpet: false, faze: h.r() * 6.28, bok: (h.r() - 0.5) * 1.1, zasah: 9, bezStitu: 0, zije: true, ...pocatek(T, m), ...pocatekSefa(T) };
+  const T = HMYZ[druh], m = sila(vlna) * h.O.hp * (h.mapa.def.odolnost ?? 1) * krat(h, 'hp') * (T.sef ? krat(h, 'hpSef') : 1), hp = T.hp * m;
+  const e = { id: h.dalsiId++, druh, T, cesta, vlna, d, x: 0, z: 0, smer: 0, hp, max: hp, stit: (T.stit ?? 0) * m, stitMax: (T.stit ?? 0) * m, zpomal: 0, zpomalCas: 0, zmraz: 0, hori: 0, horiCas: 0, horiOd: 0, zran: 1, zranCas: 0, lep: 0, lepil: 0, medCas: 0, mekky: 0, mokry: 0, ...stavSouhry(), nese: 0, zpet: false, faze: h.r() * 6.28, bok: (h.r() - 0.5) * 1.1, zasah: 9, bezStitu: 0, spech: krat(h, 'rychlost'), sDrobkem: 0.85 * krat(h, 'zlodej'), zije: true, ...pocatek(T, m), ...pocatekSefa(T) };
   misto(h, e); h.hmyz.push(e); if (T.sef) h.udalosti.push({ typ: 'sef', sef: e }); return e;
 }
 function misto(h, e) {
@@ -96,7 +110,9 @@ function zran(h, e, dmg, vez, v = {}) {
 function zabij(h, e, vez) {
   if (ozivni(h, e)) return;
   e.zije = false; h.stat.zabito++; if (vez) vez.zabito++;
-  const o = Math.max(1, Math.round(e.T.odmena * odmena(e.vlna) * h.O.cukr)); h.cukr += o; h.stat.vydelano += o;
+  let o = Math.max(1, Math.round(e.T.odmena * odmena(e.vlna) * h.O.cukr * krat(h, 'odmena')));
+  if (h.upravy.med) { h.stat.med += o * h.upravy.med; const cely = Math.floor(h.stat.med); h.stat.med -= cely; o += cely; } // pár procent z drobných by se zaokrouhlením ztratilo, proto se střádá
+  h.cukr += o; h.stat.vydelano += o;
   h.udalosti.push({ typ: 'smrt', druh: e.druh, x: e.x, z: e.z, let: !!e.T.let, odmena: o, sef: !!e.T.sef });
   if (e.nese) { h.dort += e.nese; h.stat.vraceno += e.nese; h.udalosti.push({ typ: 'vraceno', x: e.x, z: e.z, kolik: e.nese }); }
   if (e.T.rozpad) { const [druh, n] = e.T.rozpad; for (let i = 0; i < n; i++) { const c = vypust(h, druh, e.cesta, e.vlna, Math.max(0, e.d + (i - 1) * 0.6)); c.zpet = false; } }
@@ -157,7 +173,7 @@ function rozdel(h, t, prvni) {
   for (let k = 0; k < v.naJednoho; k++) for (const e of kam) if (o.length < v.salva) o.push(e);
   return o;
 }
-export const rychlostHmyzu = (e) => (e.zmraz > 0 || e.lep > 0 || e.stoji > 0 ? 0 : Math.min(e.strop, e.T.rychlost * e.tempo * (e.hbity > 0 ? e.hbitost : 1) * (1 - e.zpomal) * (e.nese ? 0.85 : 1)));
+export const rychlostHmyzu = (e) => (e.zmraz > 0 || e.lep > 0 || e.stoji > 0 ? 0 : Math.min(e.strop, e.T.rychlost * e.tempo * (e.hbity > 0 ? e.hbitost : 1) * (1 - e.zpomal) * e.spech * (e.nese ? e.sDrobkem : 1)));
 
 function letStrely(h, s) {
   s.t += DT; if (s.t < 0) return;
@@ -189,8 +205,9 @@ export function krok(h) {
     krokSchopnosti(h, e); krokSefa(h, e, vypust); const k = rychlostHmyzu(e) * DT;
     e.d += e.zpet ? -k : k; e.faze += k * 5;
     if (!e.zpet && e.d >= h.mapa.delka(e.cesta, e.T.let)) {
-      e.zpet = true; e.nese = Math.min(e.T.bere, h.dort); h.dort -= e.nese;
-      h.udalosti.push({ typ: 'kradez', x: e.x, z: e.z, kolik: e.nese });
+      e.zpet = true;
+      if (h.upravy.poklop && h.poklop !== h.vlna) { h.poklop = h.vlna; h.udalosti.push({ typ: 'poklop', x: e.x, z: e.z }); }
+      else { e.nese = Math.min(e.T.bere, h.dort); h.dort -= e.nese; h.udalosti.push({ typ: 'kradez', x: e.x, z: e.z, kolik: e.nese }); }
     } else if (e.zpet && e.d <= 0) { e.zije = false; h.ztraceno += e.nese; h.udalosti.push({ typ: 'utek', x: e.x, z: e.z, kolik: e.nese }); continue; }
     misto(h, e);
   }
@@ -202,9 +219,10 @@ export function krok(h) {
   if (h.ztraceno >= h.drobku) { h.stav = 'konec'; h.udalosti.push({ typ: 'prohra' }); return h; }
   if (h.stav === 'vlna' && !h.fronta.length && !h.hmyz.length) {
     h.stav = 'stavba';
-    const bonus = Math.round((20 + h.vlna * 5) * h.O.cukr); h.cukr += bonus;
+    const bonus = Math.round((20 + h.vlna * 5) * h.O.cukr * krat(h, 'bonusVlny')); h.cukr += bonus;
+    if (h.upravy.dopecene && h.vlna % h.upravy.dopecene === 0 && h.ztraceno > 0) { h.ztraceno--; h.dort++; h.udalosti.push({ typ: 'dopeceno' }); }
     h.udalosti.push({ typ: 'vlnaHotova', cislo: h.vlna, bonus });
-    if (h.vlna === h.cilVln) h.udalosti.push({ typ: 'vyhra', hvezdy: hvezdy(h) });
+    if (h.vlna === h.cilVln) { h.vyhrano = hvezdy(h); h.udalosti.push({ typ: 'vyhra', hvezdy: h.vyhrano }); }
   }
   return h;
 }
